@@ -1,0 +1,278 @@
+{
+ "id": "fc2e5a92",
+ "title": "Bavarian Alps & Lakes",
+ "tagline": "Three winter days of alpine lakes, mountain air and one fairytale castle.",
+ "vibe": "alpine",
+ "startDate": "2026-12-19",
+ "travelers": [
+  {
+   "name": "Ana"
+  },
+  {
+   "name": "Kuba"
+  }
+ ],
+ "vehicle": {
+  "fuel": "petrol",
+  "consumptionPer100km": 7
+ },
+ "stops": [
+  {
+   "id": "start",
+   "name": "Munich city centre, Munich, Germany",
+   "kind": "start",
+   "day": 1,
+   "lat": 48.1372,
+   "lon": 11.5756,
+   "country": "Germany"
+  },
+  {
+   "id": "d1-1",
+   "name": "Walchensee, Walchensee, Germany",
+   "kind": "sight",
+   "day": 1,
+   "lat": 47.5903,
+   "lon": 11.3292,
+   "country": "Germany",
+   "description": "A dramatic turquoise lake framed by the Bavarian Alps; winter views are gorgeous.",
+   "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Aerial_image_of_the_Walchensee_%28view_from_the_southwest%29.jpg/960px-Aerial_image_of_the_Walchensee_%28view_from_the_southwest%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "wikiUrl": "https://en.wikipedia.org/wiki/Walchensee",
+   "durationMin": 60
+  },
+  {
+   "id": "d1-2",
+   "name": "Eibsee, Grainau, Germany",
+   "kind": "sight",
+   "day": 1,
+   "lat": 47.4597,
+   "lon": 10.9773,
+   "country": "Germany",
+   "description": "Take a lakeside stroll beneath the Zugspitze\u2014check trail and parking conditions in winter.",
+   "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Grainau_1.JPG/960px-Grainau_1.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "wikiUrl": "https://en.wikipedia.org/wiki/Grainau",
+   "durationMin": 90
+  },
+  {
+   "id": "d1-3",
+   "name": "Garmisch-Partenkirchen, Germany",
+   "kind": "overnight",
+   "day": 1,
+   "lat": 47.4917,
+   "lon": 11.0955,
+   "country": "Germany",
+   "description": "Garmisch-Partenkirchen (German pronunciation: [\u02c8\u0261a\u0281m\u026a\u0283 pa\u0281tn\u0329\u02c8k\u026a\u0281\u00e7n\u0329] ; Bavarian: Garmasch-Partakurch) is an Alpine ski town in Bavaria, southern Germany.",
+   "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Garmisch-Partenkirchen.JPG/960px-Garmisch-Partenkirchen.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "wikiUrl": "https://en.wikipedia.org/wiki/Garmisch-Partenkirchen"
+  },
+  {
+   "id": "d2-1",
+   "name": "Oberammergau, Germany",
+   "kind": "sight",
+   "day": 2,
+   "lat": 47.5982,
+   "lon": 11.0669,
+   "country": "Germany",
+   "description": "Wander the storybook streets and admire the famous painted facades.",
+   "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/60/OberammergauFromKofel.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+   "wikiUrl": "https://en.wikipedia.org/wiki/Oberammergau",
+   "durationMin": 60
+  },
+  {
+   "id": "d2-2",
+   "name": "Neuschwanstein Castle, Schwangau, Germany",
+   "kind": "sight",
+   "day": 2,
+   "lat": 47.5576,
+   "lon": 10.7498,
+   "country": "Germany",
+   "description": "Your one castle: book a timed interior tour ahead and allow time for the uphill approach.",
+   "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Schloss_Neuschwanstein_%2845_mm%29.jpg/960px-Schloss_Neuschwanstein_%2845_mm%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "wikiUrl": "https://en.wikipedia.org/wiki/Neuschwanstein_Castle",
+   "durationMin": 150
+  },
+  {
+   "id": "d2-3",
+   "name": "F\u00fcssen, Germany",
+   "kind": "overnight",
+   "day": 2,
+   "lat": 47.5696,
+   "lon": 10.7004,
+   "country": "Germany",
+   "description": "F\u00fcssen (German pronunciation: [\u02c8f\u028fsn\u0329] ) is a town in Bavaria, Germany, in the district of Ostallg\u00e4u, situated one kilometre from the Austrian border.",
+   "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/F%C3%BCssen_-.JPG/960px-F%C3%BCssen_-.JPG?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "wikiUrl": "https://en.wikipedia.org/wiki/F%C3%BCssen"
+  },
+  {
+   "id": "d3-1",
+   "name": "Lake Starnberg waterfront, Starnberg, Germany",
+   "kind": "sight",
+   "day": 3,
+   "lat": 47.9979,
+   "lon": 11.3442,
+   "country": "Germany",
+   "description": "A relaxed final lakeside leg before returning to Munich.",
+   "durationMin": 60
+  },
+  {
+   "id": "end",
+   "name": "Munich city centre, Munich, Germany",
+   "kind": "end",
+   "day": 3,
+   "lat": 48.1372,
+   "lon": 11.5756,
+   "country": "Germany"
+  }
+ ],
+ "days": [
+  {
+   "day": 1,
+   "date": "2026-12-19",
+   "title": "Alpine lakes to Garmisch",
+   "driveKm": 135,
+   "driveMin": 136,
+   "stopIds": [
+    "d1-1",
+    "d1-2",
+    "d1-3"
+   ],
+   "overnight": {
+    "name": "Garmisch-Partenkirchen, Germany",
+    "lat": 47.4917,
+    "lon": 11.0955
+   },
+   "weather": {
+    "code": 80,
+    "tMax": 4,
+    "tMin": -1,
+    "summary": "Rain showers"
+   },
+   "links": [
+    {
+     "label": "Open the drive in Google Maps",
+     "url": "https://www.google.com/maps/dir/?api=1&origin=48.13720%2C11.57560&destination=47.49170%2C11.09550&travelmode=driving&waypoints=47.59030%2C11.32920%7C47.45970%2C10.97730",
+     "kind": "transport"
+    },
+    {
+     "label": "Stays in Garmisch-Partenkirchen, Germany on Booking.com",
+     "url": "https://www.booking.com/searchresults.html?ss=Garmisch-Partenkirchen%2C+Germany&group_adults=2&no_rooms=1&checkin=2026-12-19&checkout=2026-12-20&latitude=47.49170&longitude=11.09550",
+     "kind": "lodging"
+    },
+    {
+     "label": "Tickets & tours: Walchensee, Walchensee, Germany",
+     "url": "https://www.getyourguide.com/s/?q=Walchensee%2C+Walchensee%2C+Germany&date_from=2026-12-19",
+     "kind": "activity"
+    },
+    {
+     "label": "Tickets & tours: Eibsee, Grainau, Germany",
+     "url": "https://www.getyourguide.com/s/?q=Eibsee%2C+Grainau%2C+Germany&date_from=2026-12-19",
+     "kind": "activity"
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "date": "2026-12-20",
+   "title": "Painted village & castle day",
+   "driveKm": 73,
+   "driveMin": 85,
+   "stopIds": [
+    "d2-1",
+    "d2-2",
+    "d2-3"
+   ],
+   "overnight": {
+    "name": "F\u00fcssen, Germany",
+    "lat": 47.5696,
+    "lon": 10.7004
+   },
+   "weather": {
+    "code": 85,
+    "tMax": 7,
+    "tMin": 0,
+    "summary": "Snow showers"
+   },
+   "links": [
+    {
+     "label": "Open the drive in Google Maps",
+     "url": "https://www.google.com/maps/dir/?api=1&origin=47.49170%2C11.09550&destination=47.56960%2C10.70040&travelmode=driving&waypoints=47.59820%2C11.06690%7C47.55760%2C10.74980",
+     "kind": "transport"
+    },
+    {
+     "label": "Stays in F\u00fcssen, Germany on Booking.com",
+     "url": "https://www.booking.com/searchresults.html?ss=F%C3%BCssen%2C+Germany&group_adults=2&no_rooms=1&checkin=2026-12-20&checkout=2026-12-21&latitude=47.56960&longitude=10.70040",
+     "kind": "lodging"
+    },
+    {
+     "label": "Tickets & tours: Oberammergau, Germany",
+     "url": "https://www.getyourguide.com/s/?q=Oberammergau%2C+Germany&date_from=2026-12-20",
+     "kind": "activity"
+    },
+    {
+     "label": "Tickets & tours: Neuschwanstein Castle, Schwangau, Germany",
+     "url": "https://www.getyourguide.com/s/?q=Neuschwanstein+Castle%2C+Schwangau%2C+Germany&date_from=2026-12-20",
+     "kind": "activity"
+    }
+   ]
+  },
+  {
+   "day": 3,
+   "date": "2026-12-21",
+   "title": "Lake Starnberg & back to Munich",
+   "driveKm": 111,
+   "driveMin": 112,
+   "stopIds": [
+    "d3-1",
+    "end"
+   ],
+   "weather": {
+    "code": 85,
+    "tMax": 2,
+    "tMin": 0,
+    "summary": "Snow showers"
+   },
+   "links": [
+    {
+     "label": "Open the drive in Google Maps",
+     "url": "https://www.google.com/maps/dir/?api=1&origin=47.56960%2C10.70040&destination=48.13720%2C11.57560&travelmode=driving&waypoints=47.99790%2C11.34420",
+     "kind": "transport"
+    },
+    {
+     "label": "Tickets & tours: Lake Starnberg waterfront, Starnberg, Germany",
+     "url": "https://www.getyourguide.com/s/?q=Lake+Starnberg+waterfront%2C+Starnberg%2C+Germany&date_from=2026-12-21",
+     "kind": "activity"
+    }
+   ]
+  }
+ ],
+ "route": {
+  "coords": [
+   [
+    11.57487,
+    48.13674
+   ],
+   [
+    11.57487,
+    48.13674
+   ]
+  ],
+  "distanceKm": 319,
+  "durationMin": 333,
+  "countries": []
+ },
+ "costs": {
+  "currency": "EUR",
+  "fuel": 0,
+  "tolls": 0,
+  "lodging": 230,
+  "food": 228,
+  "activities": 140,
+  "total": 598,
+  "perPerson": 299,
+  "notes": [
+   "Fuel at local petrol averages, 7 L/100 km",
+   "1 room(s) per night at local average hotel prices"
+  ]
+ },
+ "bookings": [],
+ "createdAt": "2026-12-08T19:26:00.286Z"
+}

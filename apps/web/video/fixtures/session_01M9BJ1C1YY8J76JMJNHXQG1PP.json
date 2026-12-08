@@ -1,0 +1,2835 @@
+{
+ "id": "46532c8d",
+ "title": "Portugal\u2019s Atlantic Coast",
+ "tagline": "From Lisbon\u2019s cliffs to Algarve coves, with the wild Atlantic beside you.",
+ "vibe": "coast",
+ "travelers": [
+  {
+   "name": "Traveler 1"
+  },
+  {
+   "name": "Traveler 2"
+  },
+  {
+   "name": "Traveler 3"
+  }
+ ],
+ "vehicle": {
+  "fuel": "petrol",
+  "consumptionPer100km": 7
+ },
+ "stops": [
+  {
+   "id": "start",
+   "name": "Lisbon Airport, Lisbon",
+   "kind": "start",
+   "day": 1,
+   "lat": 38.7742,
+   "lon": -9.1342,
+   "country": "Portugal"
+  },
+  {
+   "id": "d1-1",
+   "name": "Cabo Espichel, Sesimbra",
+   "kind": "sight",
+   "day": 1,
+   "lat": 38.423,
+   "lon": -9.215,
+   "description": "A dramatic headland with big Atlantic views.",
+   "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Cabo_Espichel_Portugal.jpg/960px-Cabo_Espichel_Portugal.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "wikiUrl": "https://en.wikipedia.org/wiki/Cape_Espichel",
+   "durationMin": 45
+  },
+  {
+   "id": "d1-2",
+   "name": "Set\u00fabal waterfront, Set\u00fabal",
+   "kind": "food",
+   "day": 1,
+   "lat": 38.5244,
+   "lon": -8.8882,
+   "country": "Portugal",
+   "description": "Seafood lunch before heading down the coast.",
+   "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Kristin_2026-01-28_0240Z.jpg/960px-Kristin_2026-01-28_0240Z.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "wikiUrl": "https://en.wikipedia.org/wiki/Effects_of_Storm_Kristin_in_Portugal",
+   "durationMin": 60
+  },
+  {
+   "id": "d1-3",
+   "name": "Sines, Portugal",
+   "kind": "overnight",
+   "day": 1,
+   "lat": 37.9562,
+   "lon": -8.8698,
+   "country": "Portugal",
+   "description": "Sines (Portuguese pronunciation: [\u02c8sin\u0268\u0283] ) is a town and a municipality in Portugal. The municipality, divided into two parishes, has around 14,214 inhabitants (2021) in an area of 203.30 km2 (78.49 sq mi).",
+   "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Sines06_edit1.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+   "wikiUrl": "https://en.wikipedia.org/wiki/Sines"
+  },
+  {
+   "id": "d2-1",
+   "name": "Porto Covo, Sines",
+   "kind": "sight",
+   "day": 2,
+   "lat": 37.852,
+   "lon": -8.792,
+   "country": "Portugal",
+   "description": "Whitewashed village and beautiful coves.",
+   "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Porto_Covo_January_2011-1a.jpg/960px-Porto_Covo_January_2011-1a.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "wikiUrl": "https://en.wikipedia.org/wiki/Porto_Covo",
+   "durationMin": 45
+  },
+  {
+   "id": "d2-2",
+   "name": "Furnas Beach, Vila Nova de Milfontes",
+   "kind": "sight",
+   "day": 2,
+   "lat": 37.724,
+   "lon": -8.789,
+   "country": "Portugal",
+   "description": "A lovely river-meets-ocean beach stop.",
+   "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/28/Vila_Nova_de_Milfontes.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
+   "wikiUrl": "https://en.wikipedia.org/wiki/Vila_Nova_de_Milfontes",
+   "durationMin": 60
+  },
+  {
+   "id": "d2-3",
+   "name": "Zambujeira do Mar, Odemira",
+   "kind": "sight",
+   "day": 2,
+   "lat": 37.525,
+   "lon": -8.786,
+   "country": "Portugal",
+   "description": "Clifftop views over a rugged stretch of coast.",
+   "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Zambujeira.jpg/960px-Zambujeira.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "wikiUrl": "https://en.wikipedia.org/wiki/Zambujeira_do_Mar",
+   "durationMin": 45
+  },
+  {
+   "id": "d2-4",
+   "name": "Lagos, Portugal",
+   "kind": "overnight",
+   "day": 2,
+   "lat": 37.1028,
+   "lon": -8.6731,
+   "country": "Portugal",
+   "description": "Lagos (pronounced [\u02c8la\u0263u\u0283] ; Proto-Celtic: *Lacobriga) is a city and municipality in the Barlavento region of the Algarve, southern Portugal, situated at the mouth of the Bensafrim River along the Atlantic Ocean.",
+   "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Vista_Centro_Hist%C3%B3rico_de_Lagos_%28cropped%29.jpg/960px-Vista_Centro_Hist%C3%B3rico_de_Lagos_%28cropped%29.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "wikiUrl": "https://en.wikipedia.org/wiki/Lagos%2C_Portugal"
+  },
+  {
+   "id": "d3-1",
+   "name": "Ponta da Piedade, Lagos",
+   "kind": "sight",
+   "day": 3,
+   "lat": 37.0807,
+   "lon": -8.6691,
+   "description": "Lagos\u2019s famous sculpted cliffs and sea arches.",
+   "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Ponta_da_Piedade_aerial_view.jpg/960px-Ponta_da_Piedade_aerial_view.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
+   "wikiUrl": "https://en.wikipedia.org/wiki/Ponta_da_Piedade",
+   "durationMin": 90
+  },
+  {
+   "id": "d3-2",
+   "name": "Benagil Cave, Lagoa",
+   "kind": "sight",
+   "day": 3,
+   "lat": 36.4412,
+   "lon": -8.4244,
+   "description": "See the Algarve\u2019s celebrated sea cave by licensed boat or kayak; check sea conditions.",
+   "durationMin": 120
+  },
+  {
+   "id": "d3-3",
+   "name": "Carvoeiro Boardwalk, Carvoeiro",
+   "kind": "sight",
+   "day": 3,
+   "lat": 37.0966,
+   "lon": -8.4697,
+   "description": "An easy cliffside stroll above the coves.",
+   "durationMin": 45
+  },
+  {
+   "id": "d3-4",
+   "name": "Lagos, Portugal",
+   "kind": "overnight",
+   "day": 3,
+   "lat": 37.1028,
+   "lon": -8.6731,
+   "country": "Portugal"
+  },
+  {
+   "id": "d4-1",
+   "name": "Sagres Fortress, Sagres",
+   "kind": "sight",
+   "day": 4,
+   "lat": 37.0055,
+   "lon": -8.9473,
+   "description": "History and wide-open views at Europe\u2019s southwestern edge.",
+   "durationMin": 75
+  },
+  {
+   "id": "d4-2",
+   "name": "Cabo de S\u00e3o Vicente, Sagres",
+   "kind": "sight",
+   "day": 4,
+   "lat": 37.0234,
+   "lon": -8.9967,
+   "description": "Windy lighthouse cliffs at the continent\u2019s edge.",
+   "durationMin": 45
+  },
+  {
+   "id": "d4-3",
+   "name": "Praia da Arrifana, Aljezur",
+   "kind": "sight",
+   "day": 4,
+   "lat": 37.2927,
+   "lon": -8.8658,
+   "country": "Portugal",
+   "description": "A spectacular cove on the Costa Vicentina.",
+   "durationMin": 60
+  },
+  {
+   "id": "d4-4",
+   "name": "Odeceixe, Portugal",
+   "kind": "overnight",
+   "day": 4,
+   "lat": 37.4406,
+   "lon": -8.7697,
+   "country": "Portugal"
+  },
+  {
+   "id": "d5-1",
+   "name": "Alc\u00e1cer do Sal, Portugal",
+   "kind": "sight",
+   "day": 5,
+   "lat": 38.3733,
+   "lon": -8.5144,
+   "country": "Portugal",
+   "description": "Riverside old town and a relaxed final lunch stop.",
+   "durationMin": 60
+  },
+  {
+   "id": "d5-2",
+   "name": "Lisbon Airport, Lisbon",
+   "kind": "sight",
+   "day": 5,
+   "lat": 38.7742,
+   "lon": -9.1342,
+   "country": "Portugal",
+   "description": "Drop off the car for your flight home.",
+   "durationMin": 30
+  }
+ ],
+ "days": [
+  {
+   "day": 1,
+   "title": "Lisbon to the Alentejo coast",
+   "driveKm": 217,
+   "driveMin": 217,
+   "stopIds": [
+    "d1-1",
+    "d1-2",
+    "d1-3"
+   ],
+   "overnight": {
+    "name": "Sines, Portugal",
+    "lat": 37.9562,
+    "lon": -8.8698
+   },
+   "links": [
+    {
+     "label": "Google Flights WAW \u2192 LIS",
+     "url": "https://www.google.com/travel/flights?q=Flights%20from%20WAW%20to%20LIS%20one%20way%20for%203%20adults",
+     "kind": "transport"
+    },
+    {
+     "label": "Skyscanner WAW \u2192 LIS",
+     "url": "https://www.skyscanner.net/transport/flights/waw/lis/?adultsv2=3",
+     "kind": "transport"
+    },
+    {
+     "label": "Open the drive in Google Maps",
+     "url": "https://www.google.com/maps/dir/?api=1&origin=38.77420%2C-9.13420&destination=37.95620%2C-8.86980&travelmode=driving&waypoints=38.42300%2C-9.21500%7C38.52440%2C-8.88820",
+     "kind": "transport"
+    },
+    {
+     "label": "Stays in Sines, Portugal on Booking.com",
+     "url": "https://www.booking.com/searchresults.html?ss=Sines%2C+Portugal&group_adults=3&no_rooms=2&latitude=37.95620&longitude=-8.86980",
+     "kind": "lodging"
+    },
+    {
+     "label": "Tickets & tours: Cabo Espichel, Sesimbra",
+     "url": "https://www.getyourguide.com/s/?q=Cabo+Espichel%2C+Sesimbra",
+     "kind": "activity"
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "title": "Wild beaches to the Algarve",
+   "driveKm": 138,
+   "driveMin": 152,
+   "stopIds": [
+    "d2-1",
+    "d2-2",
+    "d2-3",
+    "d2-4"
+   ],
+   "overnight": {
+    "name": "Lagos, Portugal",
+    "lat": 37.1028,
+    "lon": -8.6731
+   },
+   "links": [
+    {
+     "label": "Open the drive in Google Maps",
+     "url": "https://www.google.com/maps/dir/?api=1&origin=37.95620%2C-8.86980&destination=37.10280%2C-8.67310&travelmode=driving&waypoints=37.85200%2C-8.79200%7C37.72400%2C-8.78900%7C37.52500%2C-8.78600",
+     "kind": "transport"
+    },
+    {
+     "label": "Stays in Lagos, Portugal on Booking.com",
+     "url": "https://www.booking.com/searchresults.html?ss=Lagos%2C+Portugal&group_adults=3&no_rooms=2&latitude=37.10280&longitude=-8.67310",
+     "kind": "lodging"
+    },
+    {
+     "label": "Tickets & tours: Porto Covo, Sines",
+     "url": "https://www.getyourguide.com/s/?q=Porto+Covo%2C+Sines",
+     "kind": "activity"
+    },
+    {
+     "label": "Tickets & tours: Furnas Beach, Vila Nova de Milfontes",
+     "url": "https://www.getyourguide.com/s/?q=Furnas+Beach%2C+Vila+Nova+de+Milfontes",
+     "kind": "activity"
+    },
+    {
+     "label": "Tickets & tours: Zambujeira do Mar, Odemira",
+     "url": "https://www.getyourguide.com/s/?q=Zambujeira+do+Mar%2C+Odemira",
+     "kind": "activity"
+    }
+   ]
+  },
+  {
+   "day": 3,
+   "title": "Golden cliffs and sea caves",
+   "driveKm": 121,
+   "driveMin": 135,
+   "stopIds": [
+    "d3-1",
+    "d3-2",
+    "d3-3",
+    "d3-4"
+   ],
+   "overnight": {
+    "name": "Lagos, Portugal",
+    "lat": 37.1028,
+    "lon": -8.6731
+   },
+   "links": [
+    {
+     "label": "Open the drive in Google Maps",
+     "url": "https://www.google.com/maps/dir/?api=1&origin=37.10280%2C-8.67310&destination=37.10280%2C-8.67310&travelmode=driving&waypoints=37.08070%2C-8.66910%7C36.44120%2C-8.42440%7C37.09660%2C-8.46970",
+     "kind": "transport"
+    },
+    {
+     "label": "Stays in Lagos, Portugal on Booking.com",
+     "url": "https://www.booking.com/searchresults.html?ss=Lagos%2C+Portugal&group_adults=3&no_rooms=2&latitude=37.10280&longitude=-8.67310",
+     "kind": "lodging"
+    },
+    {
+     "label": "Tickets & tours: Ponta da Piedade, Lagos",
+     "url": "https://www.getyourguide.com/s/?q=Ponta+da+Piedade%2C+Lagos",
+     "kind": "activity"
+    },
+    {
+     "label": "Tickets & tours: Benagil Cave, Lagoa",
+     "url": "https://www.getyourguide.com/s/?q=Benagil+Cave%2C+Lagoa",
+     "kind": "activity"
+    },
+    {
+     "label": "Tickets & tours: Carvoeiro Boardwalk, Carvoeiro",
+     "url": "https://www.getyourguide.com/s/?q=Carvoeiro+Boardwalk%2C+Carvoeiro",
+     "kind": "activity"
+    }
+   ]
+  },
+  {
+   "day": 4,
+   "title": "Cape Sagres & the wild west",
+   "driveKm": 126,
+   "driveMin": 152,
+   "stopIds": [
+    "d4-1",
+    "d4-2",
+    "d4-3",
+    "d4-4"
+   ],
+   "overnight": {
+    "name": "Odeceixe, Portugal",
+    "lat": 37.4406,
+    "lon": -8.7697
+   },
+   "links": [
+    {
+     "label": "Open the drive in Google Maps",
+     "url": "https://www.google.com/maps/dir/?api=1&origin=37.10280%2C-8.67310&destination=37.44060%2C-8.76970&travelmode=driving&waypoints=37.00550%2C-8.94730%7C37.02340%2C-8.99670%7C37.29270%2C-8.86580",
+     "kind": "transport"
+    },
+    {
+     "label": "Stays in Odeceixe, Portugal on Booking.com",
+     "url": "https://www.booking.com/searchresults.html?ss=Odeceixe%2C+Portugal&group_adults=3&no_rooms=2&latitude=37.44060&longitude=-8.76970",
+     "kind": "lodging"
+    },
+    {
+     "label": "Tickets & tours: Sagres Fortress, Sagres",
+     "url": "https://www.getyourguide.com/s/?q=Sagres+Fortress%2C+Sagres",
+     "kind": "activity"
+    },
+    {
+     "label": "Tickets & tours: Cabo de S\u00e3o Vicente, Sagres",
+     "url": "https://www.getyourguide.com/s/?q=Cabo+de+S%C3%A3o+Vicente%2C+Sagres",
+     "kind": "activity"
+    },
+    {
+     "label": "Tickets & tours: Praia da Arrifana, Aljezur",
+     "url": "https://www.getyourguide.com/s/?q=Praia+da+Arrifana%2C+Aljezur",
+     "kind": "activity"
+    }
+   ]
+  },
+  {
+   "day": 5,
+   "title": "Back to Lisbon via the coast",
+   "driveKm": 217,
+   "driveMin": 187,
+   "stopIds": [
+    "d5-1",
+    "d5-2"
+   ],
+   "links": [
+    {
+     "label": "Open the drive in Google Maps",
+     "url": "https://www.google.com/maps/dir/?api=1&origin=37.44060%2C-8.76970&destination=38.77420%2C-9.13420&travelmode=driving&waypoints=38.37330%2C-8.51440",
+     "kind": "transport"
+    },
+    {
+     "label": "Tickets & tours: Alc\u00e1cer do Sal, Portugal",
+     "url": "https://www.getyourguide.com/s/?q=Alc%C3%A1cer+do+Sal%2C+Portugal",
+     "kind": "activity"
+    },
+    {
+     "label": "Tickets & tours: Lisbon Airport, Lisbon",
+     "url": "https://www.getyourguide.com/s/?q=Lisbon+Airport%2C+Lisbon",
+     "kind": "activity"
+    },
+    {
+     "label": "Google Flights LIS \u2192 WAW",
+     "url": "https://www.google.com/travel/flights?q=Flights%20from%20LIS%20to%20WAW%20one%20way%20for%203%20adults",
+     "kind": "transport"
+    },
+    {
+     "label": "Skyscanner LIS \u2192 WAW",
+     "url": "https://www.skyscanner.net/transport/flights/lis/waw/?adultsv2=3",
+     "kind": "transport"
+    }
+   ]
+  }
+ ],
+ "route": {
+  "coords": [
+   [
+    -9.12839,
+    38.7728
+   ],
+   [
+    -9.12568,
+    38.77295
+   ],
+   [
+    -9.12636,
+    38.76793
+   ],
+   [
+    -9.12918,
+    38.76659
+   ],
+   [
+    -9.13115,
+    38.76161
+   ],
+   [
+    -9.1529,
+    38.75448
+   ],
+   [
+    -9.14873,
+    38.74842
+   ],
+   [
+    -9.16537,
+    38.74423
+   ],
+   [
+    -9.17096,
+    38.73983
+   ],
+   [
+    -9.16882,
+    38.73242
+   ],
+   [
+    -9.17657,
+    38.7216
+   ],
+   [
+    -9.17974,
+    38.70145
+   ],
+   [
+    -9.16653,
+    38.64692
+   ],
+   [
+    -9.12568,
+    38.61765
+   ],
+   [
+    -9.10671,
+    38.6084
+   ],
+   [
+    -9.1042,
+    38.60155
+   ],
+   [
+    -9.1077,
+    38.59347
+   ],
+   [
+    -9.1019,
+    38.58235
+   ],
+   [
+    -9.09944,
+    38.56708
+   ],
+   [
+    -9.10087,
+    38.55135
+   ],
+   [
+    -9.11783,
+    38.53625
+   ],
+   [
+    -9.12561,
+    38.53325
+   ],
+   [
+    -9.12585,
+    38.53111
+   ],
+   [
+    -9.13116,
+    38.52773
+   ],
+   [
+    -9.13886,
+    38.52662
+   ],
+   [
+    -9.14341,
+    38.52143
+   ],
+   [
+    -9.14519,
+    38.5097
+   ],
+   [
+    -9.1479,
+    38.50877
+   ],
+   [
+    -9.14863,
+    38.50236
+   ],
+   [
+    -9.15697,
+    38.49262
+   ],
+   [
+    -9.16137,
+    38.4774
+   ],
+   [
+    -9.16494,
+    38.47661
+   ],
+   [
+    -9.16567,
+    38.47445
+   ],
+   [
+    -9.16803,
+    38.47505
+   ],
+   [
+    -9.16997,
+    38.4698
+   ],
+   [
+    -9.16232,
+    38.45797
+   ],
+   [
+    -9.163,
+    38.45268
+   ],
+   [
+    -9.15949,
+    38.44616
+   ],
+   [
+    -9.17326,
+    38.44084
+   ],
+   [
+    -9.19887,
+    38.42224
+   ],
+   [
+    -9.21098,
+    38.42882
+   ],
+   [
+    -9.21546,
+    38.42581
+   ],
+   [
+    -9.21098,
+    38.42882
+   ],
+   [
+    -9.19887,
+    38.42224
+   ],
+   [
+    -9.16575,
+    38.44471
+   ],
+   [
+    -9.15446,
+    38.4462
+   ],
+   [
+    -9.13894,
+    38.44272
+   ],
+   [
+    -9.13301,
+    38.4471
+   ],
+   [
+    -9.12388,
+    38.45019
+   ],
+   [
+    -9.1144,
+    38.45788
+   ],
+   [
+    -9.10545,
+    38.45963
+   ],
+   [
+    -9.06647,
+    38.48394
+   ],
+   [
+    -9.05806,
+    38.49305
+   ],
+   [
+    -9.05473,
+    38.49361
+   ],
+   [
+    -9.05409,
+    38.4978
+   ],
+   [
+    -9.04867,
+    38.49847
+   ],
+   [
+    -9.03912,
+    38.50682
+   ],
+   [
+    -9.03066,
+    38.52114
+   ],
+   [
+    -9.01578,
+    38.52164
+   ],
+   [
+    -9.0124,
+    38.5196
+   ],
+   [
+    -9.00012,
+    38.52421
+   ],
+   [
+    -8.99442,
+    38.52394
+   ],
+   [
+    -8.98351,
+    38.52896
+   ],
+   [
+    -8.98359,
+    38.52068
+   ],
+   [
+    -8.98036,
+    38.51658
+   ],
+   [
+    -8.97674,
+    38.51612
+   ],
+   [
+    -8.96012,
+    38.52244
+   ],
+   [
+    -8.93842,
+    38.52514
+   ],
+   [
+    -8.91872,
+    38.53117
+   ],
+   [
+    -8.90122,
+    38.5336
+   ],
+   [
+    -8.88774,
+    38.52419
+   ],
+   [
+    -8.88625,
+    38.52874
+   ],
+   [
+    -8.87515,
+    38.53198
+   ],
+   [
+    -8.86647,
+    38.56666
+   ],
+   [
+    -8.86642,
+    38.57547
+   ],
+   [
+    -8.85691,
+    38.58269
+   ],
+   [
+    -8.83421,
+    38.5871
+   ],
+   [
+    -8.79476,
+    38.58294
+   ],
+   [
+    -8.78443,
+    38.58604
+   ],
+   [
+    -8.77069,
+    38.5871
+   ],
+   [
+    -8.73434,
+    38.60123
+   ],
+   [
+    -8.70694,
+    38.59607
+   ],
+   [
+    -8.68392,
+    38.60041
+   ],
+   [
+    -8.64572,
+    38.60271
+   ],
+   [
+    -8.63794,
+    38.60009
+   ],
+   [
+    -8.62384,
+    38.58938
+   ],
+   [
+    -8.61352,
+    38.54834
+   ],
+   [
+    -8.57547,
+    38.50198
+   ],
+   [
+    -8.56571,
+    38.49326
+   ],
+   [
+    -8.5426,
+    38.48101
+   ],
+   [
+    -8.53244,
+    38.47123
+   ],
+   [
+    -8.52851,
+    38.46365
+   ],
+   [
+    -8.52471,
+    38.44299
+   ],
+   [
+    -8.51943,
+    38.42892
+   ],
+   [
+    -8.49003,
+    38.39241
+   ],
+   [
+    -8.48696,
+    38.38229
+   ],
+   [
+    -8.48768,
+    38.37195
+   ],
+   [
+    -8.49603,
+    38.34977
+   ],
+   [
+    -8.50639,
+    38.33127
+   ],
+   [
+    -8.51019,
+    38.28628
+   ],
+   [
+    -8.52322,
+    38.24902
+   ],
+   [
+    -8.52343,
+    38.24112
+   ],
+   [
+    -8.51975,
+    38.22545
+   ],
+   [
+    -8.53421,
+    38.22002
+   ],
+   [
+    -8.55012,
+    38.20608
+   ],
+   [
+    -8.58092,
+    38.20544
+   ],
+   [
+    -8.59891,
+    38.1985
+   ],
+   [
+    -8.62017,
+    38.19668
+   ],
+   [
+    -8.62586,
+    38.1931
+   ],
+   [
+    -8.63186,
+    38.18497
+   ],
+   [
+    -8.64195,
+    38.17866
+   ],
+   [
+    -8.64882,
+    38.15842
+   ],
+   [
+    -8.65226,
+    38.13789
+   ],
+   [
+    -8.65101,
+    38.11809
+   ],
+   [
+    -8.63945,
+    38.10287
+   ],
+   [
+    -8.63957,
+    38.09399
+   ],
+   [
+    -8.64456,
+    38.07617
+   ],
+   [
+    -8.65562,
+    38.07147
+   ],
+   [
+    -8.67316,
+    38.07066
+   ],
+   [
+    -8.6955,
+    38.06648
+   ],
+   [
+    -8.713,
+    38.06075
+   ],
+   [
+    -8.72876,
+    38.05289
+   ],
+   [
+    -8.73709,
+    38.04203
+   ],
+   [
+    -8.74203,
+    38.02384
+   ],
+   [
+    -8.74253,
+    38.00375
+   ],
+   [
+    -8.74571,
+    38.00004
+   ],
+   [
+    -8.76256,
+    37.99454
+   ],
+   [
+    -8.8073,
+    37.97441
+   ],
+   [
+    -8.82024,
+    37.97302
+   ],
+   [
+    -8.83729,
+    37.96678
+   ],
+   [
+    -8.84624,
+    37.9675
+   ],
+   [
+    -8.84441,
+    37.96322
+   ],
+   [
+    -8.87079,
+    37.95624
+   ],
+   [
+    -8.86885,
+    37.95712
+   ],
+   [
+    -8.86226,
+    37.94961
+   ],
+   [
+    -8.84897,
+    37.94355
+   ],
+   [
+    -8.83663,
+    37.94182
+   ],
+   [
+    -8.80235,
+    37.9276
+   ],
+   [
+    -8.77162,
+    37.90525
+   ],
+   [
+    -8.7688,
+    37.89723
+   ],
+   [
+    -8.75607,
+    37.88779
+   ],
+   [
+    -8.76014,
+    37.87749
+   ],
+   [
+    -8.76163,
+    37.86135
+   ],
+   [
+    -8.76375,
+    37.85786
+   ],
+   [
+    -8.79304,
+    37.85229
+   ],
+   [
+    -8.76484,
+    37.85736
+   ],
+   [
+    -8.76357,
+    37.85591
+   ],
+   [
+    -8.76757,
+    37.84801
+   ],
+   [
+    -8.76719,
+    37.84211
+   ],
+   [
+    -8.75983,
+    37.82747
+   ],
+   [
+    -8.76827,
+    37.80687
+   ],
+   [
+    -8.77318,
+    37.80052
+   ],
+   [
+    -8.77872,
+    37.79877
+   ],
+   [
+    -8.78296,
+    37.78601
+   ],
+   [
+    -8.78385,
+    37.77596
+   ],
+   [
+    -8.78052,
+    37.76618
+   ],
+   [
+    -8.76181,
+    37.75257
+   ],
+   [
+    -8.75692,
+    37.75119
+   ],
+   [
+    -8.78016,
+    37.72599
+   ],
+   [
+    -8.78881,
+    37.72416
+   ],
+   [
+    -8.78016,
+    37.72599
+   ],
+   [
+    -8.77181,
+    37.73316
+   ],
+   [
+    -8.7665,
+    37.71694
+   ],
+   [
+    -8.77116,
+    37.70167
+   ],
+   [
+    -8.75952,
+    37.67064
+   ],
+   [
+    -8.7593,
+    37.64198
+   ],
+   [
+    -8.75553,
+    37.63739
+   ],
+   [
+    -8.72403,
+    37.61477
+   ],
+   [
+    -8.74445,
+    37.60133
+   ],
+   [
+    -8.73903,
+    37.58477
+   ],
+   [
+    -8.73413,
+    37.54884
+   ],
+   [
+    -8.74417,
+    37.54846
+   ],
+   [
+    -8.75957,
+    37.52845
+   ],
+   [
+    -8.78674,
+    37.52516
+   ],
+   [
+    -8.78515,
+    37.5234
+   ],
+   [
+    -8.75957,
+    37.52845
+   ],
+   [
+    -8.75499,
+    37.52456
+   ],
+   [
+    -8.72512,
+    37.511
+   ],
+   [
+    -8.71753,
+    37.51027
+   ],
+   [
+    -8.72076,
+    37.50492
+   ],
+   [
+    -8.71809,
+    37.50082
+   ],
+   [
+    -8.72305,
+    37.48746
+   ],
+   [
+    -8.72203,
+    37.48218
+   ],
+   [
+    -8.74349,
+    37.47421
+   ],
+   [
+    -8.75545,
+    37.46134
+   ],
+   [
+    -8.76171,
+    37.44744
+   ],
+   [
+    -8.75675,
+    37.4425
+   ],
+   [
+    -8.75617,
+    37.43587
+   ],
+   [
+    -8.75937,
+    37.43377
+   ],
+   [
+    -8.76435,
+    37.4353
+   ],
+   [
+    -8.76911,
+    37.43353
+   ],
+   [
+    -8.76563,
+    37.42554
+   ],
+   [
+    -8.7681,
+    37.41019
+   ],
+   [
+    -8.78136,
+    37.39822
+   ],
+   [
+    -8.7991,
+    37.37588
+   ],
+   [
+    -8.80179,
+    37.34317
+   ],
+   [
+    -8.79633,
+    37.34052
+   ],
+   [
+    -8.7931,
+    37.33231
+   ],
+   [
+    -8.79301,
+    37.3258
+   ],
+   [
+    -8.79831,
+    37.32077
+   ],
+   [
+    -8.7993,
+    37.3167
+   ],
+   [
+    -8.80367,
+    37.31641
+   ],
+   [
+    -8.79917,
+    37.30187
+   ],
+   [
+    -8.80012,
+    37.2984
+   ],
+   [
+    -8.79719,
+    37.29513
+   ],
+   [
+    -8.803,
+    37.27778
+   ],
+   [
+    -8.80939,
+    37.26919
+   ],
+   [
+    -8.81308,
+    37.25555
+   ],
+   [
+    -8.80759,
+    37.24524
+   ],
+   [
+    -8.80201,
+    37.24088
+   ],
+   [
+    -8.79653,
+    37.23221
+   ],
+   [
+    -8.78241,
+    37.2233
+   ],
+   [
+    -8.77594,
+    37.21236
+   ],
+   [
+    -8.76917,
+    37.20955
+   ],
+   [
+    -8.76094,
+    37.20175
+   ],
+   [
+    -8.75801,
+    37.1909
+   ],
+   [
+    -8.76069,
+    37.18778
+   ],
+   [
+    -8.75911,
+    37.18244
+   ],
+   [
+    -8.75537,
+    37.17855
+   ],
+   [
+    -8.75007,
+    37.17849
+   ],
+   [
+    -8.7484,
+    37.17574
+   ],
+   [
+    -8.74663,
+    37.16647
+   ],
+   [
+    -8.74279,
+    37.1619
+   ],
+   [
+    -8.7449,
+    37.15564
+   ],
+   [
+    -8.74307,
+    37.15267
+   ],
+   [
+    -8.72016,
+    37.14143
+   ],
+   [
+    -8.7192,
+    37.13662
+   ],
+   [
+    -8.71215,
+    37.13157
+   ],
+   [
+    -8.69739,
+    37.10817
+   ],
+   [
+    -8.69143,
+    37.1108
+   ],
+   [
+    -8.6827,
+    37.11085
+   ],
+   [
+    -8.68089,
+    37.10667
+   ],
+   [
+    -8.67272,
+    37.1027
+   ],
+   [
+    -8.67389,
+    37.09703
+   ],
+   [
+    -8.6696,
+    37.08072
+   ],
+   [
+    -8.67261,
+    37.09229
+   ],
+   [
+    -8.67495,
+    37.09249
+   ],
+   [
+    -8.6746,
+    37.09549
+   ],
+   [
+    -8.68174,
+    37.10038
+   ],
+   [
+    -8.69416,
+    37.1018
+   ],
+   [
+    -8.6967,
+    37.1086
+   ],
+   [
+    -8.70693,
+    37.12136
+   ],
+   [
+    -8.71195,
+    37.13147
+   ],
+   [
+    -8.71916,
+    37.13674
+   ],
+   [
+    -8.71949,
+    37.14093
+   ],
+   [
+    -8.71021,
+    37.1438
+   ],
+   [
+    -8.67942,
+    37.16433
+   ],
+   [
+    -8.66201,
+    37.16944
+   ],
+   [
+    -8.63049,
+    37.1732
+   ],
+   [
+    -8.59328,
+    37.18343
+   ],
+   [
+    -8.57137,
+    37.17562
+   ],
+   [
+    -8.55521,
+    37.17798
+   ],
+   [
+    -8.52977,
+    37.17801
+   ],
+   [
+    -8.51777,
+    37.17179
+   ],
+   [
+    -8.50745,
+    37.16293
+   ],
+   [
+    -8.48622,
+    37.15677
+   ],
+   [
+    -8.46759,
+    37.15706
+   ],
+   [
+    -8.4513,
+    37.15086
+   ],
+   [
+    -8.42892,
+    37.1521
+   ],
+   [
+    -8.4141,
+    37.14101
+   ],
+   [
+    -8.40735,
+    37.13829
+   ],
+   [
+    -8.38527,
+    37.13729
+   ],
+   [
+    -8.37501,
+    37.13996
+   ],
+   [
+    -8.36741,
+    37.13909
+   ],
+   [
+    -8.35842,
+    37.13534
+   ],
+   [
+    -8.35907,
+    37.13292
+   ],
+   [
+    -8.34791,
+    37.13066
+   ],
+   [
+    -8.34617,
+    37.12668
+   ],
+   [
+    -8.34811,
+    37.12329
+   ],
+   [
+    -8.34385,
+    37.11747
+   ],
+   [
+    -8.32508,
+    37.10213
+   ],
+   [
+    -8.30674,
+    37.09635
+   ],
+   [
+    -8.29385,
+    37.08907
+   ],
+   [
+    -8.30081,
+    37.07405
+   ],
+   [
+    -8.29783,
+    37.0772
+   ],
+   [
+    -8.2986,
+    37.08064
+   ],
+   [
+    -8.29399,
+    37.08919
+   ],
+   [
+    -8.30674,
+    37.09635
+   ],
+   [
+    -8.32454,
+    37.10181
+   ],
+   [
+    -8.33718,
+    37.11131
+   ],
+   [
+    -8.34769,
+    37.12315
+   ],
+   [
+    -8.3458,
+    37.1265
+   ],
+   [
+    -8.3481,
+    37.13112
+   ],
+   [
+    -8.37267,
+    37.13587
+   ],
+   [
+    -8.39036,
+    37.1345
+   ],
+   [
+    -8.39906,
+    37.12735
+   ],
+   [
+    -8.40607,
+    37.12622
+   ],
+   [
+    -8.4174,
+    37.12852
+   ],
+   [
+    -8.43097,
+    37.12746
+   ],
+   [
+    -8.4533,
+    37.13268
+   ],
+   [
+    -8.45647,
+    37.10955
+   ],
+   [
+    -8.45528,
+    37.10065
+   ],
+   [
+    -8.46299,
+    37.09514
+   ],
+   [
+    -8.46911,
+    37.09468
+   ],
+   [
+    -8.47074,
+    37.09807
+   ],
+   [
+    -8.4643,
+    37.10326
+   ],
+   [
+    -8.46109,
+    37.1091
+   ],
+   [
+    -8.455,
+    37.11311
+   ],
+   [
+    -8.4545,
+    37.13001
+   ],
+   [
+    -8.45253,
+    37.13318
+   ],
+   [
+    -8.44942,
+    37.13374
+   ],
+   [
+    -8.45281,
+    37.14309
+   ],
+   [
+    -8.45533,
+    37.14431
+   ],
+   [
+    -8.45103,
+    37.15208
+   ],
+   [
+    -8.45442,
+    37.15168
+   ],
+   [
+    -8.46897,
+    37.1574
+   ],
+   [
+    -8.48726,
+    37.15704
+   ],
+   [
+    -8.50746,
+    37.16303
+   ],
+   [
+    -8.51778,
+    37.17192
+   ],
+   [
+    -8.53031,
+    37.17825
+   ],
+   [
+    -8.55541,
+    37.17805
+   ],
+   [
+    -8.57135,
+    37.17573
+   ],
+   [
+    -8.58752,
+    37.18261
+   ],
+   [
+    -8.59456,
+    37.18347
+   ],
+   [
+    -8.6298,
+    37.17347
+   ],
+   [
+    -8.6343,
+    37.17432
+   ],
+   [
+    -8.63138,
+    37.1628
+   ],
+   [
+    -8.63257,
+    37.15888
+   ],
+   [
+    -8.64124,
+    37.15712
+   ],
+   [
+    -8.6585,
+    37.14815
+   ],
+   [
+    -8.6619,
+    37.14352
+   ],
+   [
+    -8.66398,
+    37.13467
+   ],
+   [
+    -8.6728,
+    37.12532
+   ],
+   [
+    -8.67371,
+    37.11659
+   ],
+   [
+    -8.67741,
+    37.11362
+   ],
+   [
+    -8.68098,
+    37.11444
+   ],
+   [
+    -8.68125,
+    37.11113
+   ],
+   [
+    -8.67765,
+    37.11021
+   ],
+   [
+    -8.67743,
+    37.10504
+   ],
+   [
+    -8.67301,
+    37.10253
+   ],
+   [
+    -8.67677,
+    37.10994
+   ],
+   [
+    -8.6812,
+    37.11157
+   ],
+   [
+    -8.71091,
+    37.10785
+   ],
+   [
+    -8.74064,
+    37.09757
+   ],
+   [
+    -8.74809,
+    37.09991
+   ],
+   [
+    -8.75598,
+    37.0991
+   ],
+   [
+    -8.78171,
+    37.09096
+   ],
+   [
+    -8.81244,
+    37.0929
+   ],
+   [
+    -8.82294,
+    37.0902
+   ],
+   [
+    -8.83513,
+    37.07912
+   ],
+   [
+    -8.8421,
+    37.07823
+   ],
+   [
+    -8.84951,
+    37.07394
+   ],
+   [
+    -8.86904,
+    37.08404
+   ],
+   [
+    -8.88415,
+    37.08171
+   ],
+   [
+    -8.90722,
+    37.0822
+   ],
+   [
+    -8.91354,
+    37.07826
+   ],
+   [
+    -8.92243,
+    37.06643
+   ],
+   [
+    -8.92336,
+    37.05475
+   ],
+   [
+    -8.92923,
+    37.04736
+   ],
+   [
+    -8.94598,
+    37.00306
+   ],
+   [
+    -8.94471,
+    37.0078
+   ],
+   [
+    -8.94856,
+    37.00956
+   ],
+   [
+    -8.96332,
+    37.02748
+   ],
+   [
+    -8.98371,
+    37.02822
+   ],
+   [
+    -8.99647,
+    37.02323
+   ],
+   [
+    -8.98371,
+    37.02822
+   ],
+   [
+    -8.96348,
+    37.02754
+   ],
+   [
+    -8.94856,
+    37.00956
+   ],
+   [
+    -8.94469,
+    37.00762
+   ],
+   [
+    -8.92904,
+    37.04778
+   ],
+   [
+    -8.92336,
+    37.05475
+   ],
+   [
+    -8.9223,
+    37.06668
+   ],
+   [
+    -8.91376,
+    37.07803
+   ],
+   [
+    -8.90754,
+    37.08265
+   ],
+   [
+    -8.91097,
+    37.08626
+   ],
+   [
+    -8.91235,
+    37.09244
+   ],
+   [
+    -8.90954,
+    37.10095
+   ],
+   [
+    -8.8852,
+    37.12598
+   ],
+   [
+    -8.87158,
+    37.1479
+   ],
+   [
+    -8.87156,
+    37.15168
+   ],
+   [
+    -8.86888,
+    37.15363
+   ],
+   [
+    -8.87034,
+    37.16001
+   ],
+   [
+    -8.89572,
+    37.18465
+   ],
+   [
+    -8.89063,
+    37.18894
+   ],
+   [
+    -8.88638,
+    37.20151
+   ],
+   [
+    -8.88159,
+    37.20289
+   ],
+   [
+    -8.87561,
+    37.19941
+   ],
+   [
+    -8.86678,
+    37.20055
+   ],
+   [
+    -8.86507,
+    37.19851
+   ],
+   [
+    -8.85284,
+    37.19859
+   ],
+   [
+    -8.83925,
+    37.20529
+   ],
+   [
+    -8.8398,
+    37.209
+   ],
+   [
+    -8.83484,
+    37.21437
+   ],
+   [
+    -8.83281,
+    37.22559
+   ],
+   [
+    -8.82341,
+    37.24484
+   ],
+   [
+    -8.80946,
+    37.26462
+   ],
+   [
+    -8.80939,
+    37.26919
+   ],
+   [
+    -8.80309,
+    37.27761
+   ],
+   [
+    -8.79846,
+    37.28998
+   ],
+   [
+    -8.79719,
+    37.29513
+   ],
+   [
+    -8.80012,
+    37.2984
+   ],
+   [
+    -8.79923,
+    37.30203
+   ],
+   [
+    -8.80183,
+    37.30704
+   ],
+   [
+    -8.80639,
+    37.31014
+   ],
+   [
+    -8.81237,
+    37.3094
+   ],
+   [
+    -8.812,
+    37.30016
+   ],
+   [
+    -8.8138,
+    37.29528
+   ],
+   [
+    -8.82293,
+    37.29404
+   ],
+   [
+    -8.8293,
+    37.29623
+   ],
+   [
+    -8.83911,
+    37.29567
+   ],
+   [
+    -8.84801,
+    37.28985
+   ],
+   [
+    -8.85315,
+    37.28968
+   ],
+   [
+    -8.86555,
+    37.29572
+   ],
+   [
+    -8.85315,
+    37.28968
+   ],
+   [
+    -8.84801,
+    37.28985
+   ],
+   [
+    -8.83911,
+    37.29567
+   ],
+   [
+    -8.8293,
+    37.29623
+   ],
+   [
+    -8.82293,
+    37.29404
+   ],
+   [
+    -8.81404,
+    37.29523
+   ],
+   [
+    -8.812,
+    37.30016
+   ],
+   [
+    -8.81229,
+    37.30923
+   ],
+   [
+    -8.80639,
+    37.31014
+   ],
+   [
+    -8.80185,
+    37.30693
+   ],
+   [
+    -8.80364,
+    37.3165
+   ],
+   [
+    -8.79909,
+    37.3165
+   ],
+   [
+    -8.79838,
+    37.32067
+   ],
+   [
+    -8.79301,
+    37.32597
+   ],
+   [
+    -8.7931,
+    37.33231
+   ],
+   [
+    -8.79633,
+    37.34052
+   ],
+   [
+    -8.80179,
+    37.34317
+   ],
+   [
+    -8.7991,
+    37.37588
+   ],
+   [
+    -8.78136,
+    37.39822
+   ],
+   [
+    -8.7681,
+    37.41019
+   ],
+   [
+    -8.76563,
+    37.42554
+   ],
+   [
+    -8.76911,
+    37.43353
+   ],
+   [
+    -8.76084,
+    37.43446
+   ],
+   [
+    -8.76286,
+    37.44081
+   ],
+   [
+    -8.77245,
+    37.44125
+   ],
+   [
+    -8.76286,
+    37.44081
+   ],
+   [
+    -8.75545,
+    37.46134
+   ],
+   [
+    -8.74387,
+    37.47396
+   ],
+   [
+    -8.72194,
+    37.48231
+   ],
+   [
+    -8.72305,
+    37.48746
+   ],
+   [
+    -8.71809,
+    37.50082
+   ],
+   [
+    -8.72075,
+    37.50465
+   ],
+   [
+    -8.71974,
+    37.50816
+   ],
+   [
+    -8.70161,
+    37.52165
+   ],
+   [
+    -8.69918,
+    37.52993
+   ],
+   [
+    -8.69227,
+    37.53538
+   ],
+   [
+    -8.68795,
+    37.54342
+   ],
+   [
+    -8.67423,
+    37.5581
+   ],
+   [
+    -8.67245,
+    37.56876
+   ],
+   [
+    -8.66267,
+    37.59486
+   ],
+   [
+    -8.65857,
+    37.59379
+   ],
+   [
+    -8.6554,
+    37.59604
+   ],
+   [
+    -8.65235,
+    37.59528
+   ],
+   [
+    -8.65138,
+    37.59731
+   ],
+   [
+    -8.64321,
+    37.59607
+   ],
+   [
+    -8.64564,
+    37.59992
+   ],
+   [
+    -8.64048,
+    37.60264
+   ],
+   [
+    -8.63763,
+    37.60683
+   ],
+   [
+    -8.63337,
+    37.60657
+   ],
+   [
+    -8.634,
+    37.60874
+   ],
+   [
+    -8.62753,
+    37.61391
+   ],
+   [
+    -8.62558,
+    37.61851
+   ],
+   [
+    -8.62791,
+    37.62214
+   ],
+   [
+    -8.62552,
+    37.62575
+   ],
+   [
+    -8.62672,
+    37.63287
+   ],
+   [
+    -8.63034,
+    37.63474
+   ],
+   [
+    -8.63683,
+    37.63179
+   ],
+   [
+    -8.63714,
+    37.63681
+   ],
+   [
+    -8.6396,
+    37.63792
+   ],
+   [
+    -8.64582,
+    37.65372
+   ],
+   [
+    -8.6527,
+    37.66178
+   ],
+   [
+    -8.65883,
+    37.68233
+   ],
+   [
+    -8.6578,
+    37.685
+   ],
+   [
+    -8.6635,
+    37.69996
+   ],
+   [
+    -8.66309,
+    37.70371
+   ],
+   [
+    -8.66678,
+    37.711
+   ],
+   [
+    -8.65445,
+    37.72898
+   ],
+   [
+    -8.65872,
+    37.7415
+   ],
+   [
+    -8.65746,
+    37.74723
+   ],
+   [
+    -8.66344,
+    37.75868
+   ],
+   [
+    -8.66245,
+    37.78247
+   ],
+   [
+    -8.66841,
+    37.79321
+   ],
+   [
+    -8.66029,
+    37.79954
+   ],
+   [
+    -8.6534,
+    37.80005
+   ],
+   [
+    -8.62274,
+    37.81363
+   ],
+   [
+    -8.61684,
+    37.82517
+   ],
+   [
+    -8.60289,
+    37.83394
+   ],
+   [
+    -8.60749,
+    37.83775
+   ],
+   [
+    -8.62025,
+    37.84059
+   ],
+   [
+    -8.61745,
+    37.84875
+   ],
+   [
+    -8.62107,
+    37.85612
+   ],
+   [
+    -8.61459,
+    37.87194
+   ],
+   [
+    -8.58178,
+    37.8998
+   ],
+   [
+    -8.55683,
+    37.9118
+   ],
+   [
+    -8.54589,
+    37.91956
+   ],
+   [
+    -8.54162,
+    37.93078
+   ],
+   [
+    -8.54216,
+    37.93883
+   ],
+   [
+    -8.54734,
+    37.94707
+   ],
+   [
+    -8.54664,
+    37.95269
+   ],
+   [
+    -8.55343,
+    37.96394
+   ],
+   [
+    -8.55495,
+    37.97519
+   ],
+   [
+    -8.55247,
+    37.98372
+   ],
+   [
+    -8.55753,
+    37.99862
+   ],
+   [
+    -8.56235,
+    38.00479
+   ],
+   [
+    -8.55617,
+    38.00932
+   ],
+   [
+    -8.55281,
+    38.0177
+   ],
+   [
+    -8.55742,
+    38.03024
+   ],
+   [
+    -8.5589,
+    38.04427
+   ],
+   [
+    -8.56609,
+    38.05599
+   ],
+   [
+    -8.56179,
+    38.07011
+   ],
+   [
+    -8.55415,
+    38.08123
+   ],
+   [
+    -8.55259,
+    38.09092
+   ],
+   [
+    -8.55407,
+    38.1
+   ],
+   [
+    -8.56028,
+    38.11091
+   ],
+   [
+    -8.55935,
+    38.11637
+   ],
+   [
+    -8.56364,
+    38.12782
+   ],
+   [
+    -8.56251,
+    38.13508
+   ],
+   [
+    -8.56992,
+    38.14901
+   ],
+   [
+    -8.56524,
+    38.15337
+   ],
+   [
+    -8.56901,
+    38.15489
+   ],
+   [
+    -8.56943,
+    38.16498
+   ],
+   [
+    -8.5684,
+    38.17087
+   ],
+   [
+    -8.56589,
+    38.17024
+   ],
+   [
+    -8.57386,
+    38.17393
+   ],
+   [
+    -8.57754,
+    38.1802
+   ],
+   [
+    -8.56731,
+    38.18833
+   ],
+   [
+    -8.51824,
+    38.34734
+   ],
+   [
+    -8.51088,
+    38.36869
+   ],
+   [
+    -8.50599,
+    38.37098
+   ],
+   [
+    -8.50977,
+    38.37544
+   ],
+   [
+    -8.51082,
+    38.3734
+   ],
+   [
+    -8.51636,
+    38.37328
+   ],
+   [
+    -8.51315,
+    38.37524
+   ],
+   [
+    -8.51299,
+    38.38616
+   ],
+   [
+    -8.51658,
+    38.41279
+   ],
+   [
+    -8.51086,
+    38.41905
+   ],
+   [
+    -8.51432,
+    38.42124
+   ],
+   [
+    -8.52091,
+    38.43249
+   ],
+   [
+    -8.53042,
+    38.46845
+   ],
+   [
+    -8.53995,
+    38.47937
+   ],
+   [
+    -8.57094,
+    38.49757
+   ],
+   [
+    -8.59312,
+    38.52574
+   ],
+   [
+    -8.6095,
+    38.54299
+   ],
+   [
+    -8.61622,
+    38.55511
+   ],
+   [
+    -8.62238,
+    38.58733
+   ],
+   [
+    -8.62699,
+    38.59305
+   ],
+   [
+    -8.63744,
+    38.6
+   ],
+   [
+    -8.64339,
+    38.60248
+   ],
+   [
+    -8.65199,
+    38.6027
+   ],
+   [
+    -8.68455,
+    38.60046
+   ],
+   [
+    -8.70693,
+    38.5962
+   ],
+   [
+    -8.73364,
+    38.60145
+   ],
+   [
+    -8.77076,
+    38.58721
+   ],
+   [
+    -8.79591,
+    38.58297
+   ],
+   [
+    -8.83419,
+    38.58722
+   ],
+   [
+    -8.85801,
+    38.58473
+   ],
+   [
+    -8.86289,
+    38.58768
+   ],
+   [
+    -8.865,
+    38.5916
+   ],
+   [
+    -8.86758,
+    38.61605
+   ],
+   [
+    -8.86709,
+    38.63258
+   ],
+   [
+    -8.87081,
+    38.63754
+   ],
+   [
+    -8.88449,
+    38.64604
+   ],
+   [
+    -8.89293,
+    38.65753
+   ],
+   [
+    -8.89471,
+    38.68113
+   ],
+   [
+    -8.90761,
+    38.71068
+   ],
+   [
+    -8.9151,
+    38.71789
+   ],
+   [
+    -8.92255,
+    38.72002
+   ],
+   [
+    -8.93373,
+    38.71719
+   ],
+   [
+    -8.94935,
+    38.7174
+   ],
+   [
+    -8.99117,
+    38.72792
+   ],
+   [
+    -9.00769,
+    38.73605
+   ],
+   [
+    -9.06606,
+    38.77939
+   ],
+   [
+    -9.07671,
+    38.78427
+   ],
+   [
+    -9.10786,
+    38.78621
+   ],
+   [
+    -9.11492,
+    38.79132
+   ],
+   [
+    -9.12274,
+    38.7824
+   ],
+   [
+    -9.12468,
+    38.77003
+   ],
+   [
+    -9.12557,
+    38.7734
+   ],
+   [
+    -9.12839,
+    38.7728
+   ]
+  ],
+  "distanceKm": 818,
+  "durationMin": 843,
+  "countries": [
+   "Portugal"
+  ]
+ },
+ "flights": [
+  {
+   "id": "outbound-WAW-LIS",
+   "direction": "outbound",
+   "from": {
+    "iata": "WAW",
+    "name": "Warsaw Chopin Airport",
+    "city": "Warsaw",
+    "country": "PL",
+    "lat": 52.1657,
+    "lon": 20.9671
+   },
+   "to": {
+    "iata": "LIS",
+    "name": "Lisbon Humberto Delgado Airport",
+    "city": "Lisbon",
+    "country": "PT",
+    "lat": 38.7813,
+    "lon": -9.1359
+   },
+   "distanceKm": 2749,
+   "durationMin": 241,
+   "passengers": 3,
+   "farePerPerson": {
+    "low": 90,
+    "high": 260,
+    "currency": "EUR"
+   },
+   "links": [
+    {
+     "label": "Google Flights WAW \u2192 LIS",
+     "url": "https://www.google.com/travel/flights?q=Flights%20from%20WAW%20to%20LIS%20one%20way%20for%203%20adults",
+     "kind": "transport"
+    },
+    {
+     "label": "Skyscanner WAW \u2192 LIS",
+     "url": "https://www.skyscanner.net/transport/flights/waw/lis/?adultsv2=3",
+     "kind": "transport"
+    }
+   ]
+  },
+  {
+   "id": "return-LIS-WAW",
+   "direction": "return",
+   "from": {
+    "iata": "LIS",
+    "name": "Lisbon Humberto Delgado Airport",
+    "city": "Lisbon",
+    "country": "PT",
+    "lat": 38.7813,
+    "lon": -9.1359
+   },
+   "to": {
+    "iata": "WAW",
+    "name": "Warsaw Chopin Airport",
+    "city": "Warsaw",
+    "country": "PL",
+    "lat": 52.1657,
+    "lon": 20.9671
+   },
+   "distanceKm": 2749,
+   "durationMin": 241,
+   "passengers": 3,
+   "farePerPerson": {
+    "low": 90,
+    "high": 260,
+    "currency": "EUR"
+   },
+   "links": [
+    {
+     "label": "Google Flights LIS \u2192 WAW",
+     "url": "https://www.google.com/travel/flights?q=Flights%20from%20LIS%20to%20WAW%20one%20way%20for%203%20adults",
+     "kind": "transport"
+    },
+    {
+     "label": "Skyscanner LIS \u2192 WAW",
+     "url": "https://www.skyscanner.net/transport/flights/lis/waw/?adultsv2=3",
+     "kind": "transport"
+    }
+   ]
+  }
+ ],
+ "costs": {
+  "currency": "EUR",
+  "flights": 1050,
+  "fuel": 100,
+  "tolls": 52,
+  "lodging": 782,
+  "food": 570,
+  "activities": 504,
+  "total": 3058,
+  "perPerson": 1019,
+  "notes": [
+   "Portugal: ~\u20ac52 motorway tolls for 818 km",
+   "Flights at the midpoint of typical economy fares (check live prices via the links)",
+   "Fuel at local petrol averages, 7 L/100 km",
+   "2 room(s) per night at local average hotel prices"
+  ]
+ },
+ "bookings": [],
+ "createdAt": "2026-12-08T19:28:42.907Z"
+}
