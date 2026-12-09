@@ -2,7 +2,7 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import { LocateFixed, Minus, Plus, RotateCw } from "lucide-react";
-import type { ExpressionSpecification, Map as MapLibreMap, Marker, Popup } from "maplibre-gl";
+import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap, Marker, Popup } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 import type { LonLat, Trip } from "../../../../agent/lib/trip";
 import { cn } from "@/lib/utils";
@@ -15,17 +15,20 @@ const STYLES = {
 };
 
 /**
- * How long a slow connection gets before the note about tiles appears. A map that can't load
- * at all (style unreachable, no WebGL) says so at once; one that finishes late still takes over.
+ * How long the map gets before a note says it is taking its time. A map that can't load at all
+ * (style unreachable, no WebGL) says so at once; one that finishes late still takes over.
  */
 const LOAD_BUDGET_MS = 7_000;
 
-type Status = "loading" | "ready" | "failed";
+/** "slow" is still loading past the budget; "failed" is a map that will not come without a retry. */
+type Status = "loading" | "slow" | "ready" | "failed";
 
 /**
  * The trip on a real map. The route sketch is drawn first and the tiles fade in over it, so
  * there is never an empty box: not while MapLibre loads, and not when it can't (no WebGL, tiles
- * unreachable). The view keeps framing the route until the traveller moves it themselves.
+ * unreachable). One map lives as long as the pane does: a new plan is redrawn on it, so changing
+ * the plan never drops back to the sketch. The view keeps framing the route until the traveller
+ * moves it themselves.
  */
 export function TripMap({
   trip,
@@ -48,9 +51,13 @@ export function TripMap({
   const live = useRef<{
     map: MapLibreMap;
     pins: Map<string, { pin: Pin; el: HTMLElement; marker: Marker }>;
+    planes: Marker[];
     popup: Popup;
     moved: boolean;
+    /** The id of the plan currently on the map. */
+    drawn: string | undefined;
     fit: (animate: boolean) => void;
+    draw: (trip: Trip) => void;
   } | null>(null);
   const [status, setStatus] = useState<Status>("loading");
   const [attempt, setAttempt] = useState(0);
@@ -67,7 +74,7 @@ export function TripMap({
     let loaded = false;
     setStatus("loading");
     const giveUp = window.setTimeout(() => {
-      if (!cancelled && !loaded) setStatus("failed");
+      if (!cancelled && !loaded) setStatus((now) => (now === "loading" ? "slow" : now));
     }, LOAD_BUDGET_MS);
     let settle: number | undefined;
     let resizer: ResizeObserver | undefined;
@@ -79,7 +86,7 @@ export function TripMap({
         // Bundlers can't resolve MapLibre's worker; serve the prebuilt module worker from /public.
         maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
         const padding = () => mapPadding(el.getBoundingClientRect());
-        const box = viewBounds(trip, latest.current.day);
+        const box = viewBounds(latest.current.trip, latest.current.day);
         const m = new maplibregl.Map({
           container: el,
           style: dark ? STYLES.dark : STYLES.light,
@@ -101,11 +108,67 @@ export function TripMap({
         const state = {
           map: m,
           pins,
+          planes: [] as Marker[],
           popup,
           moved: false,
+          drawn: undefined as string | undefined,
           fit: (animate: boolean) => {
             const target = viewBounds(latest.current.trip, latest.current.day);
             if (target) m.fitBounds(target, { padding: padding(), maxZoom: 13.5, duration: animate ? 650 : 0 });
+          },
+          // Put a plan on the map: its flights, its road, its pins. Called for the first plan once
+          // the style has loaded and again for every later one, on the same map.
+          draw: (plan: Trip) => {
+            const flights = plan.flights ?? [];
+            (m.getSource("flights") as GeoJSONSource | undefined)?.setData({
+              type: "FeatureCollection",
+              features: flights.map((f) => ({
+                type: "Feature" as const,
+                properties: {},
+                geometry: { type: "LineString" as const, coordinates: arc([f.from.lon, f.from.lat], [f.to.lon, f.to.lat]) },
+              })),
+            });
+            for (const plane of state.planes) plane.remove();
+            // The far end of each flight: home on the way out, home again on the way back.
+            state.planes = flights.map((f) => {
+              const far = f.direction === "return" ? f.to : f.from;
+              const plate = document.createElement("div");
+              plate.className = "detour-plane";
+              plate.textContent = far.iata;
+              plate.title = `${far.city} (${far.iata})`;
+              return new maplibregl.Marker({ element: plate }).setLngLat([far.lon, far.lat]).addTo(m);
+            });
+
+            (m.getSource("route") as GeoJSONSource | undefined)?.setData({
+              type: "FeatureCollection",
+              features: routeSegments(plan).map((seg) => ({
+                type: "Feature" as const,
+                properties: { day: seg.day, back: seg.back },
+                geometry: { type: "LineString" as const, coordinates: seg.coords },
+              })),
+            });
+
+            popup.remove();
+            for (const entry of pins.values()) entry.marker.remove();
+            pins.clear();
+            for (const pin of tripPins(plan)) {
+              const pinEl = pinElement(pin);
+              pinEl.addEventListener("click", (event) => {
+                event.stopPropagation();
+                latest.current.onSelectStop?.(pin.id);
+              });
+              // A plate hangs from its glyph: the glyph sits on the town, the name runs off to the right.
+              const marker = (
+                pin.kind === "stop"
+                  ? new maplibregl.Marker({ element: pinEl })
+                  : new maplibregl.Marker({ element: pinEl, anchor: "left", offset: [-14, 0] })
+              )
+                .setLngLat([pin.lon, pin.lat])
+                .addTo(m);
+              pins.set(pin.id, { pin, el: pinEl, marker });
+            }
+            markDay(pins, latest.current.day);
+            state.drawn = plan.id;
           },
         };
         // Only a gesture counts as the traveller taking over the view; our own fits don't.
@@ -130,47 +193,16 @@ export function TripMap({
           el.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
           el.querySelector(".maplibregl-ctrl-attrib")?.removeAttribute("open");
 
-          if (trip.flights?.length) {
-            m.addSource("flights", {
-              type: "geojson",
-              data: {
-                type: "FeatureCollection",
-                features: trip.flights.map((f) => ({
-                  type: "Feature" as const,
-                  properties: {},
-                  geometry: { type: "LineString" as const, coordinates: arc([f.from.lon, f.from.lat], [f.to.lon, f.to.lat]) },
-                })),
-              },
-            });
-            m.addLayer({
-              id: "flights",
-              type: "line",
-              source: "flights",
-              layout: { "line-cap": "round" },
-              paint: { "line-color": colors.flight, "line-width": 2, "line-dasharray": [1.5, 2.5] },
-            });
-            // The far end of each flight: home on the way out, home again on the way back.
-            for (const f of trip.flights) {
-              const far = f.direction === "return" ? f.to : f.from;
-              const plate = document.createElement("div");
-              plate.className = "detour-plane";
-              plate.textContent = far.iata;
-              plate.title = `${far.city} (${far.iata})`;
-              new maplibregl.Marker({ element: plate }).setLngLat([far.lon, far.lat]).addTo(m);
-            }
-          }
-
-          m.addSource("route", {
-            type: "geojson",
-            data: {
-              type: "FeatureCollection",
-              features: routeSegments(trip).map((seg) => ({
-                type: "Feature" as const,
-                properties: { day: seg.day, back: seg.back },
-                geometry: { type: "LineString" as const, coordinates: seg.coords },
-              })),
-            },
+          const nothing = { type: "FeatureCollection" as const, features: [] };
+          m.addSource("flights", { type: "geojson", data: nothing });
+          m.addLayer({
+            id: "flights",
+            type: "line",
+            source: "flights",
+            layout: { "line-cap": "round" },
+            paint: { "line-color": colors.flight, "line-width": 2, "line-dasharray": [1.5, 2.5] },
           });
+          m.addSource("route", { type: "geojson", data: nothing });
           const width = (extra: number): ExpressionSpecification => ["interpolate", ["linear"], ["zoom"], 5, 3 + extra, 12, 5.5 + extra];
           m.addLayer({
             id: "route-casing",
@@ -191,23 +223,7 @@ export function TripMap({
             },
           });
 
-          for (const pin of tripPins(trip)) {
-            const pinEl = pinElement(pin);
-            pinEl.addEventListener("click", (event) => {
-              event.stopPropagation();
-              latest.current.onSelectStop?.(pin.id);
-            });
-            // A plate hangs from its glyph: the glyph sits on the town, the name runs off to the right.
-            const marker = (
-              pin.kind === "stop"
-                ? new maplibregl.Marker({ element: pinEl })
-                : new maplibregl.Marker({ element: pinEl, anchor: "left", offset: [-14, 0] })
-            )
-              .setLngLat([pin.lon, pin.lat])
-              .addTo(m);
-            pins.set(pin.id, { pin, el: pinEl, marker });
-          }
-          markDay(pins, latest.current.day);
+          state.draw(latest.current.trip);
           live.current = state;
 
           // Swap the sketch for the map once its first tiles are drawn, or shortly after regardless.
@@ -239,9 +255,20 @@ export function TripMap({
       live.current = null;
       map?.remove();
     };
-    // Rebuild only for a different trip, the other colour scheme, or a retry.
+    // Rebuild only for the other colour scheme or a retry. A different plan is redrawn below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trip.id, dark, attempt, embedded]);
+  }, [dark, attempt, embedded]);
+
+  // A different plan (a rebuild, or a step through earlier ones): redraw it on the map that is
+  // already there and frame it, instead of loading a new map.
+  useEffect(() => {
+    const state = live.current;
+    if (!state || status !== "ready" || state.drawn === trip.id) return;
+    state.draw(trip);
+    state.moved = false;
+    state.fit(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trip.id, status]);
 
   // Bring a day forward: its road at full strength, its stops numbered, the view around it.
   useEffect(() => {
@@ -311,7 +338,7 @@ export function TripMap({
           </MapButton>
         </div>
       ) : null}
-      {status === "failed" ? (
+      {status === "failed" || status === "slow" ? (
         // Above the day picker, which sits along the bottom edge on a trip of more than one day.
         <div
           className={cn(
@@ -320,7 +347,11 @@ export function TripMap({
           )}
           role="status"
         >
-          <span>The map tiles didn’t load, so this is the route on its own.</span>
+          <span>
+            {status === "slow"
+              ? "The map is taking its time. This is the route on its own until it arrives."
+              : "The map tiles didn’t load, so this is the route on its own."}
+          </span>
           <button
             className="inline-flex items-center gap-1 rounded-sm font-medium underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             onClick={() => setAttempt((n) => n + 1)}
