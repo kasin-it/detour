@@ -284,6 +284,7 @@ export function TripMap({
   }, [day, status]);
 
   // Go to a stop picked in the itinerary (or on the map).
+  const hadFocus = useRef(false);
   useEffect(() => {
     const state = live.current;
     if (!state || status !== "ready") return;
@@ -296,8 +297,16 @@ export function TripMap({
     }
     if (!target) {
       state.popup.remove();
+      // Letting go of a stop goes back to where it was picked from: its day, or the whole trip.
+      // Without this, pressing "Whole trip" after a close-up of a stop left the map zoomed in.
+      if (hadFocus.current) {
+        hadFocus.current = false;
+        state.moved = false;
+        state.fit(true);
+      }
       return;
     }
+    hadFocus.current = true;
     const { pin } = target;
     state.moved = true;
     state.map.easeTo({ center: [pin.lon, pin.lat], zoom: Math.max(state.map.getZoom(), 10.5), duration: 700 });
