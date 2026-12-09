@@ -122,27 +122,138 @@ export interface RouteResult {
   distanceKm: number;
   durationMin: number;
   legs: { distanceKm: number; durationMin: number }[];
+  /** For each leg, the index into `coords` where it ends (so `coords[legEnds[i]]` is waypoint i+1). */
+  legEnds: number[];
+  /** How far each input point was from the road it got snapped to, in km. */
+  snapKm: number[];
+  /** Where each input point landed on the road network. */
+  snapped: LonLat[];
 }
+
+interface OsrmRoute {
+  code: string;
+  message?: string;
+  routes?: { distance: number; duration: number; geometry: { coordinates: LonLat[] }; legs: { distance: number; duration: number }[] }[];
+  waypoints?: { location: LonLat; distance: number }[];
+}
+
+const OSRM = "https://router.project-osrm.org/route/v1/driving";
 
 /** Driving route through the waypoints, in order (OSRM public demo server). */
 export async function drivingRoute(points: LonLat[], signal?: AbortSignal): Promise<RouteResult> {
   if (points.length < 2) {
-    return { coords: points, distanceKm: 0, durationMin: 0, legs: [] };
+    return { coords: points, distanceKm: 0, durationMin: 0, legs: [], legEnds: [], snapKm: points.map(() => 0), snapped: points };
   }
   const path = points.map(([lon, lat]) => `${lon.toFixed(5)},${lat.toFixed(5)}`).join(";");
-  const data = await getJson<{
-    code: string;
-    message?: string;
-    routes: { distance: number; duration: number; geometry: { coordinates: LonLat[] }; legs: { distance: number; duration: number }[] }[];
-  }>(`https://router.project-osrm.org/route/v1/driving/${path}?overview=full&geometries=geojson`, signal, 3);
+  const data = await getJson<OsrmRoute>(`${OSRM}/${path}?overview=full&geometries=geojson`, signal, 3);
   const route = data.routes?.[0];
   if (data.code !== "Ok" || !route) throw new Error(`No driving route found (${data.message ?? data.code}).`);
+  const legs = route.legs.map((l) => ({ distanceKm: l.distance / 1000, durationMin: l.duration / 60 }));
+  const { coords, legEnds } = splitByLegs(route.geometry.coordinates, legs.map((l) => l.distanceKm), 600);
   return {
-    coords: simplify(route.geometry.coordinates, 600),
+    coords,
     distanceKm: route.distance / 1000,
     durationMin: route.duration / 60,
-    legs: route.legs.map((l) => ({ distanceKm: l.distance / 1000, durationMin: l.duration / 60 })),
+    legs,
+    legEnds,
+    snapKm: (data.waypoints ?? []).map((w) => w.distance / 1000),
+    snapped: (data.waypoints ?? []).map((w) => w.location),
   };
+}
+
+/** Distance and time of the quickest drive between two points, without the geometry. */
+export async function quickestDrive(from: LonLat, to: LonLat, signal?: AbortSignal): Promise<{ distanceKm: number; durationMin: number }> {
+  const path = [from, to].map(([lon, lat]) => `${lon.toFixed(5)},${lat.toFixed(5)}`).join(";");
+  const data = await getJson<OsrmRoute>(`${OSRM}/${path}?overview=false`, signal, 2);
+  const route = data.routes?.[0];
+  if (data.code !== "Ok" || !route) throw new Error(`No driving route found (${data.message ?? data.code}).`);
+  return { distanceKm: route.distance / 1000, durationMin: route.duration / 60 };
+}
+
+/**
+ * Cut the full route geometry at each waypoint and simplify every leg on its own.
+ * Cutting by distance travelled (not by nearest vertex) stays correct when a route
+ * passes the same place twice, and simplifying per leg keeps loops from collapsing
+ * to their shared start and end point.
+ */
+export function splitByLegs(full: LonLat[], legKm: number[], max: number): { coords: LonLat[]; legEnds: number[] } {
+  if (full.length < 2 || legKm.length === 0) return { coords: full.map(round), legEnds: legKm.map(() => Math.max(0, full.length - 1)) };
+  const along: number[] = [0];
+  for (let i = 1; i < full.length; i++) along.push(along[i - 1]! + haversineKm(pt(full[i - 1]!), pt(full[i]!)));
+  const geomKm = along.at(-1)!;
+  const totalKm = legKm.reduce((a, b) => a + b, 0) || 1;
+  const cuts: number[] = [0];
+  let travelled = 0;
+  let from = 0;
+  for (let l = 0; l < legKm.length; l++) {
+    travelled += legKm[l]!;
+    let idx = full.length - 1;
+    if (l < legKm.length - 1) {
+      const target = (travelled / totalKm) * geomKm;
+      idx = from;
+      while (idx < full.length - 1 && along[idx]! < target) idx++;
+      if (idx > from && target - along[idx - 1]! < along[idx]! - target) idx--;
+    }
+    cuts.push(Math.max(idx, from));
+    from = cuts.at(-1)!;
+  }
+  const coords: LonLat[] = [];
+  const legEnds: number[] = [];
+  for (let l = 0; l < legKm.length; l++) {
+    const piece = full.slice(cuts[l]!, cuts[l + 1]! + 1);
+    const budget = Math.max(6, Math.round((legKm[l]! / totalKm) * max));
+    const simple = piece.length <= 2 ? piece.map(round) : simplify(piece, budget);
+    for (let i = coords.length ? 1 : 0; i < simple.length; i++) coords.push(simple[i]!);
+    if (coords.length === 0) coords.push(round(full[cuts[l]!]!));
+    legEnds.push(coords.length - 1);
+  }
+  return { coords, legEnds };
+}
+
+function pt([lon, lat]: LonLat): { lat: number; lon: number } {
+  return { lat, lon };
+}
+
+/**
+ * Share (0–100) of `path` that runs within `withinKm` of `other`, by length.
+ * Used to tell whether a drive home retraces the way out.
+ */
+export function overlapPct(path: LonLat[], other: LonLat[], withinKm = 1.2): number {
+  if (path.length < 2 || other.length < 2) return 0;
+  const lat0 = (path[0]![1] * Math.PI) / 180;
+  const kx = 111.32 * Math.cos(lat0);
+  const ky = 110.57;
+  const xy = (p: LonLat): [number, number] => [p[0] * kx, p[1] * ky];
+  const segs = other.slice(1).map((b, i) => [xy(other[i]!), xy(b)] as const);
+  const near = ([x, y]: [number, number]) => {
+    for (const [[x1, y1], [x2, y2]] of segs) {
+      if (Math.min(x1, x2) - withinKm > x || Math.max(x1, x2) + withinKm < x || Math.min(y1, y2) - withinKm > y || Math.max(y1, y2) + withinKm < y) continue;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len2 = dx * dx + dy * dy;
+      const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / len2));
+      if (Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy)) <= withinKm) return true;
+    }
+    return false;
+  };
+  let total = 0;
+  let shared = 0;
+  for (let i = 1; i < path.length; i++) {
+    const a = xy(path[i - 1]!);
+    const b = xy(path[i]!);
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len === 0) continue;
+    // Sample every ~0.5 km so long simplified segments are judged along their length.
+    const steps = Math.max(1, Math.ceil(len / 0.5));
+    let hit = 0;
+    for (let s = 0; s < steps; s++) {
+      const t = (s + 0.5) / steps;
+      if (near([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])) hit++;
+    }
+    total += len;
+    shared += len * (hit / steps);
+  }
+  return total === 0 ? 0 : Math.round((shared / total) * 100);
 }
 
 /** Reduce a polyline to at most `max` points with Douglas–Peucker, keeping shape. */
@@ -235,10 +346,30 @@ function wikiPages(data: WikiQuery): WikiPlace[] {
     lat: p.coordinates?.[0]?.lat,
     lon: p.coordinates?.[0]?.lon,
     description: p.description,
-    extract: p.extract ? trimSentences(p.extract, 220) : undefined,
+    extract: p.extract ? trimSentences(cleanExtract(p.extract), 220) : undefined,
     imageUrl: p.thumbnail?.source,
     url: `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g, "_"))}`,
   }));
+}
+
+/**
+ * Wikipedia leads open with pronunciation and native-name asides:
+ * "Sines (Portuguese pronunciation: [ˈsinɨʃ] ) is a town…". Drop them so the blurb reads like a caption.
+ */
+export function cleanExtract(text: string): string {
+  let out = text;
+  for (let i = 0; i < 3; i++) {
+    const next = out.replace(/\s*\((?:[^()]|\([^()]*\))*\)/, (m) =>
+      /pronunciation|pronounced|\[|\/|listen|IPA|:\s|;/.test(m) ? "" : `\u0000${m}`,
+    );
+    if (next === out) break;
+    out = next;
+  }
+  return out
+    .replace(/\u0000/g, "")
+    .replace(/\s+([,.;:])/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function trimSentences(text: string, max: number): string {
@@ -249,8 +380,11 @@ function trimSentences(text: string, max: number): string {
   return dot > 60 ? cut.slice(0, dot + 1) : `${cut.trimEnd()}…`;
 }
 
-/** Lookups repeat whenever a trip is rebuilt; keep answers for the process lifetime. */
-const wikiCache = new Map<string, WikiPlace[]>();
+/**
+ * Lookups repeat whenever a trip is rebuilt, and a town that hosts two nights is asked for
+ * twice at once; keep the in-flight request so both get the same answer.
+ */
+const wikiCache = new Map<string, Promise<WikiPlace[]>>();
 
 // Wikipedia throttles bursts; keep at most 2 requests in flight.
 let wikiActive = 0;
@@ -301,33 +435,61 @@ export async function sightsNear(
     .slice(0, limit);
 }
 
-/** Best Wikipedia page for a named place, optionally checked to be near a point. */
-export async function wikiLookup(
-  name: string,
-  signal?: AbortSignal,
-  near?: { lat: number; lon: number },
-  maxKm = 40,
-): Promise<WikiPlace | null> {
+function wikiSearch(query: string, signal?: AbortSignal): Promise<WikiPlace[]> {
   const params = new URLSearchParams({
     action: "query",
     generator: "search",
-    gsrsearch: name,
+    gsrsearch: query,
     gsrlimit: "3",
     ...WIKI_PROPS,
   });
   const url = `https://en.wikipedia.org/w/api.php?${params}`;
   let pages = wikiCache.get(url);
   if (!pages) {
-    pages = wikiPages(await wikiQueue(() => getJson<WikiQuery>(url, signal, 4)));
+    pages = wikiQueue(() => getJson<WikiQuery>(url, signal, 4)).then(wikiPages);
     wikiCache.set(url, pages);
+    // A failed request must not poison the cache.
+    pages.catch(() => wikiCache.delete(url));
   }
-  for (const p of pages) {
-    // With a reference point, only trust pages that are geotagged close to it
-    // (stops "Setúbal waterfront" from matching a storm article).
-    if (near && (p.lat === undefined || p.lon === undefined || haversineKm(near, { lat: p.lat, lon: p.lon }) > maxKm)) continue;
-    return p;
+  return pages;
+}
+
+/**
+ * Best Wikipedia page for a named place, optionally checked to be near a point.
+ * Tries the full name first ("Sagres Fortress, Sagres"), then the part before the comma.
+ */
+export async function wikiLookup(
+  name: string,
+  signal?: AbortSignal,
+  near?: { lat: number; lon: number },
+  maxKm = 40,
+): Promise<WikiPlace | null> {
+  const short = name.split(",")[0]!.trim();
+  // The first hit for "Charles Bridge, Prague" can be Prague itself. Keep it in hand, but
+  // prefer a page whose title names the stop.
+  let fallback: WikiPlace | null = null;
+  for (const query of short && short !== name ? [name, short] : [name]) {
+    for (const p of await wikiSearch(query, signal)) {
+      // With a reference point, only trust pages that are geotagged close to it
+      // (stops "Setúbal waterfront" from matching a storm article).
+      if (near && (p.lat === undefined || p.lon === undefined || haversineKm(near, { lat: p.lat, lon: p.lon }) > maxKm)) continue;
+      if (sharesWord(short, p.title)) return p;
+      fallback ??= p;
+    }
   }
-  return null;
+  return fallback;
+}
+
+function sharesWord(a: string, b: string): boolean {
+  const words = (s: string) =>
+    s
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 4);
+  const other = new Set(words(b));
+  return words(a).some((w) => other.has(w));
 }
 
 const WMO: Record<number, string> = {

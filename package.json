@@ -60,7 +60,8 @@
     "@types/react-dom": "^19.3.0",
     "@types/topojson-client": "^3.1.5",
     "just-bash": "^3.6.2",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vercel": "^68.9.0"
   },
   "engines": {
     "node": "26.x"

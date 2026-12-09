@@ -23,7 +23,7 @@ export default defineTool({
     people: z.array(z.object({ name: z.string(), budgetEur: z.number().optional() })).min(2),
     items: z.array(item).min(1).describe("E.g. fuel, tolls, each hotel, food, each optional activity."),
   }),
-  label: { start: () => "Splitting costs" },
+  label: { start: () => "Splitting the bill" },
   async execute({ people, items }) {
     const names = people.map((p) => p.name);
     const share = new Map(names.map((n) => [n, 0]));

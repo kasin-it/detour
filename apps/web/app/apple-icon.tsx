@@ -7,15 +7,27 @@ export const size = {
 
 export const contentType = "image/png";
 
+/**
+ * The Detour mark for home screens. Same geometry as `DetourMark`, but the yellow plate runs to
+ * the edges: iOS cuts its own corners and paints anything transparent black.
+ */
 export default function AppleIcon() {
   return new ImageResponse(
-    <svg fill="none" viewBox="0 0 102 102" xmlns="http://www.w3.org/2000/svg">
-      <path d="M0 0h102v102H0z" fill="#000" />
-      <path
-        d="M49.28 66.94 75.03 34.96h-6.89L47.91 60.11l-5.49 6.83h6.86ZM0 34.96h42.4v5.11H0zm0 13.32h27.66v5.11H0zm0 13.54h27.66v5.11H0zm69.63-26.86H102v5.11H69.63zm4.71 13.32H102v5.11H74.34zm0 13.54H102v5.11H74.34z"
-        fill="#fff"
-      />
-    </svg>,
+    (
+      <svg height="180" viewBox="0 0 32 32" width="180" xmlns="http://www.w3.org/2000/svg">
+        <rect fill="#ffc800" height="32" width="32" x="0" y="0" />
+        <rect fill="none" height="25" rx="3.5" stroke="#1b2026" strokeWidth="1.5" width="25" x="3.5" y="3.5" />
+        <path
+          d="M11 25v-5.5a3 3 0 0 1 3-3h4a3 3 0 0 0 3-3V9.5"
+          fill="none"
+          stroke="#1b2026"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="3"
+        />
+        <path d="M16.6 11.4 21 6.6l4.4 4.8z" fill="#1b2026" stroke="#1b2026" strokeLinejoin="round" strokeWidth="1" />
+      </svg>
+    ),
     size,
   );
 }

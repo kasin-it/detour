@@ -21,8 +21,8 @@ export type MessageProps = HTMLAttributes<HTMLDivElement> & {
 export const Message = ({ className, from, ...props }: MessageProps) => (
   <div
     className={cn(
-      "group flex w-full max-w-[95%] flex-col gap-2",
-      from === "user" ? "is-user ml-auto justify-end" : "is-assistant",
+      "group flex w-full flex-col gap-2",
+      from === "user" ? "is-user ml-auto max-w-[85%] justify-end" : "is-assistant max-w-full",
       className,
     )}
     {...props}
@@ -34,10 +34,12 @@ export type MessageContentProps = HTMLAttributes<HTMLDivElement>;
 export const MessageContent = ({ children, className, ...props }: MessageContentProps) => (
   <div
     className={cn(
-      "is-user:dark flex w-fit min-w-0 max-w-full flex-col gap-2 overflow-hidden text-sm",
-      "group-[.is-user]:ml-auto group-[.is-user]:rounded-2xl group-[.is-user]:bg-primary group-[.is-user]:px-4 group-[.is-user]:py-2.5 group-[.is-user]:text-primary-foreground",
-      // Streamdown links default to text-primary, which matches the user bubble background.
-      "group-[.is-user]:[&_[data-streamdown=link]]:text-current",
+      "flex w-fit min-w-0 max-w-full flex-col gap-3 wrap-break-word text-sm",
+      // What the traveller said: an asphalt plate, set to the right. In the dark theme the plate is
+      // a quiet one, because an inverted (near-white) block would be the brightest thing on screen.
+      "group-[.is-user]:ml-auto group-[.is-user]:max-w-[min(34rem,100%)] group-[.is-user]:overflow-hidden group-[.is-user]:rounded-lg group-[.is-user]:bg-primary group-[.is-user]:px-3.5 group-[.is-user]:py-2 group-[.is-user]:text-primary-foreground dark:group-[.is-user]:bg-secondary dark:group-[.is-user]:text-secondary-foreground",
+      // Links in the reply are motorway blue, which would not read on the plate.
+      "group-[.is-user]:[&_[data-streamdown=link]]:text-current group-[.is-user]:[&_[data-streamdown=link]]:decoration-current",
       "group-[.is-assistant]:w-full group-[.is-assistant]:text-foreground",
       "group-data-[optimistic=true]:opacity-70",
       className,
@@ -275,10 +277,41 @@ export type MessageResponseProps = ComponentProps<typeof Streamdown>;
 
 const streamdownPlugins = { cjk, code, math, mermaid };
 
+// A table in a travel chat is read, not exported: no copy, download or fullscreen bar above it.
+const streamdownControls = { table: false };
+
+/**
+ * How the reply's markdown is set: Sofia Sans on the page at a 68-character measure, headings in
+ * the condensed display face, links in motorway blue. Streamdown marks what it renders with
+ * `data-streamdown`, and these rules restyle those elements from the wrapper.
+ */
+const prose = [
+  "size-full max-w-[68ch] space-y-3 text-sm leading-[1.6] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
+  // Links
+  "[&_[data-streamdown=link]]:rounded-sm [&_[data-streamdown=link]]:font-medium [&_[data-streamdown=link]]:text-motorway [&_[data-streamdown=link]]:underline [&_[data-streamdown=link]]:decoration-motorway/40 [&_[data-streamdown=link]]:underline-offset-[3px] [&_[data-streamdown=link]]:outline-none hover:[&_[data-streamdown=link]]:decoration-current focus-visible:[&_[data-streamdown=link]]:ring-2 focus-visible:[&_[data-streamdown=link]]:ring-ring",
+  // Headings: condensed and close to their text, never page-title size inside a reply.
+  "[&_[data-streamdown^=heading-]]:mt-5 [&_[data-streamdown^=heading-]]:mb-1 [&_[data-streamdown^=heading-]]:text-balance [&_[data-streamdown^=heading-]]:leading-tight",
+  "[&_[data-streamdown=heading-1]]:font-display [&_[data-streamdown=heading-1]]:font-bold [&_[data-streamdown=heading-1]]:text-2xl",
+  "[&_[data-streamdown=heading-2]]:font-display [&_[data-streamdown=heading-2]]:font-bold [&_[data-streamdown=heading-2]]:text-xl",
+  "[&_[data-streamdown=heading-3]]:font-display [&_[data-streamdown=heading-3]]:font-bold [&_[data-streamdown=heading-3]]:text-lg",
+  "[&_[data-streamdown=heading-4]]:text-sm [&_[data-streamdown=heading-5]]:text-sm [&_[data-streamdown=heading-6]]:text-sm",
+  // Lists: hanging markers, so wrapped lines align with the text and not the bullet.
+  "[&_[data-streamdown=ordered-list]]:list-outside [&_[data-streamdown=ordered-list]]:ps-5 [&_[data-streamdown=unordered-list]]:list-outside [&_[data-streamdown=unordered-list]]:ps-5",
+  "[&_[data-streamdown=list-item]]:py-0.5 [&_[data-streamdown=list-item]]:ps-1 [&_[data-streamdown=list-item]]:marker:text-muted-foreground [&_[data-streamdown=ordered-list]>li]:marker:tabular-nums",
+  // Tables: one sheet with hairlines, figures that line up.
+  "[&_[data-streamdown=table-wrapper]]:my-3 [&_[data-streamdown=table-wrapper]]:border-0 [&_[data-streamdown=table-wrapper]]:p-0 [&_[data-streamdown=table-wrapper]>div]:rounded-lg [&_[data-streamdown=table-wrapper]>div]:bg-card",
+  "[&_[data-streamdown=table]]:tabular-nums [&_[data-streamdown=table-header]]:bg-transparent [&_[data-streamdown=table-header-cell]]:px-3 [&_[data-streamdown=table-header-cell]]:font-medium [&_[data-streamdown=table-header-cell]]:text-muted-foreground [&_[data-streamdown=table-header-cell]]:text-xs [&_[data-streamdown=table-cell]]:px-3 [&_[data-streamdown=table-cell]]:align-top",
+  // The rest
+  "[&_[data-streamdown=inline-code]]:rounded-[5px] [&_[data-streamdown=inline-code]]:text-[0.85em]",
+  "[&_[data-streamdown=blockquote]]:my-3 [&_[data-streamdown=blockquote]]:border-border [&_[data-streamdown=blockquote]]:border-s-2 [&_[data-streamdown=blockquote]]:not-italic",
+  "[&_[data-streamdown=horizontal-rule]]:my-5",
+].join(" ");
+
 export const MessageResponse = memo(
   ({ className, ...props }: MessageResponseProps) => (
     <Streamdown
-      className={cn("size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0", className)}
+      className={cn(prose, className)}
+      controls={streamdownControls}
       plugins={streamdownPlugins}
       {...props}
     />

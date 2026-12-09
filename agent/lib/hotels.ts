@@ -210,52 +210,60 @@ async function demoSearch(
 ): Promise<HotelSearch> {
   const { countryAt, lodgingMultiplier } = await import("./costs");
   let elements: { id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags: Record<string, string> }[] = [];
-  // Primary: Nominatim "hotel" search bounded to ~3.5 km around the point.
-  try {
-    const dLat = 0.032;
-    const dLon = 0.032 / Math.cos((q.lat * Math.PI) / 180);
-    const params = new URLSearchParams({
-      q: "hotel",
-      format: "jsonv2",
-      limit: "40",
-      bounded: "1",
-      viewbox: `${q.lon - dLon},${q.lat + dLat},${q.lon + dLon},${q.lat - dLat}`,
-      extratags: "1",
-      addressdetails: "1",
-      "accept-language": "en",
-    });
-    const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
-      headers: { "user-agent": "Detour-roadtrip-agent/0.1", accept: "application/json" },
-      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000),
-    });
-    if (res.ok) {
-      const rows = (await res.json()) as {
-        osm_id: number;
-        lat: string;
-        lon: string;
-        name?: string;
-        category?: string;
-        type?: string;
-        extratags?: Record<string, string> | null;
-        address?: Record<string, string>;
-      }[];
-      elements = rows
-        .filter((r) => r.name && r.category === "tourism" && (r.type === "hotel" || r.type === "guest_house"))
-        .map((r) => ({
-          id: r.osm_id,
-          lat: Number(r.lat),
-          lon: Number(r.lon),
-          tags: {
-            name: r.name!,
-            ...(r.extratags ?? {}),
-            ...(r.address?.road ? { "addr:street": r.address.road } : {}),
-            ...(r.address?.house_number ? { "addr:housenumber": r.address.house_number } : {}),
-            ...(r.address?.city ? { "addr:city": r.address.city } : r.address?.town ? { "addr:city": r.address.town } : {}),
-          },
-        }));
+  // True once a source has answered, even with nothing. A source that is busy or down is not
+  // the same as a town with no hotels, and the traveller is told which one it was.
+  let answered = false;
+  // Primary: Nominatim "hotel" search bounded to ~3.5 km around the point. It allows one request
+  // a second and answers 429 past that, which happens right after a trip was geocoded: wait, retry.
+  for (let attempt = 0; attempt < 3 && !answered && !signal?.aborted; attempt++) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, 1500));
+    try {
+      const dLat = 0.032;
+      const dLon = 0.032 / Math.cos((q.lat * Math.PI) / 180);
+      const params = new URLSearchParams({
+        q: "hotel",
+        format: "jsonv2",
+        limit: "40",
+        bounded: "1",
+        viewbox: `${q.lon - dLon},${q.lat + dLat},${q.lon + dLon},${q.lat - dLat}`,
+        extratags: "1",
+        addressdetails: "1",
+        "accept-language": "en",
+      });
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
+        headers: { "user-agent": "Detour-roadtrip-agent/0.1", accept: "application/json" },
+        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10_000)]) : AbortSignal.timeout(10_000),
+      });
+      if (res.ok) {
+        const rows = (await res.json()) as {
+          osm_id: number;
+          lat: string;
+          lon: string;
+          name?: string;
+          category?: string;
+          type?: string;
+          extratags?: Record<string, string> | null;
+          address?: Record<string, string>;
+        }[];
+        elements = rows
+          .filter((r) => r.name && r.category === "tourism" && (r.type === "hotel" || r.type === "guest_house"))
+          .map((r) => ({
+            id: r.osm_id,
+            lat: Number(r.lat),
+            lon: Number(r.lon),
+            tags: {
+              name: r.name!,
+              ...(r.extratags ?? {}),
+              ...(r.address?.road ? { "addr:street": r.address.road } : {}),
+              ...(r.address?.house_number ? { "addr:housenumber": r.address.house_number } : {}),
+              ...(r.address?.city ? { "addr:city": r.address.city } : r.address?.town ? { "addr:city": r.address.town } : {}),
+            },
+          }));
+        answered = true;
+      }
+    } catch {
+      /* try again, then fall back to Overpass */
     }
-  } catch {
-    /* fall back to Overpass */
   }
   const query = `[out:json][timeout:20];nwr["tourism"="hotel"]["name"](around:3500,${q.lat},${q.lon});out center tags 60;`;
   const endpoints = elements.length ? [] : ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
@@ -269,10 +277,14 @@ async function demoSearch(
       });
       if (!res.ok || !res.headers.get("content-type")?.includes("json")) continue;
       elements = ((await res.json()) as { elements: typeof elements }).elements;
+      answered = true;
       break;
     } catch {
       /* try the next mirror */
     }
+  }
+  if (!answered) {
+    throw new Error("The hotel lookup did not answer (the OpenStreetMap search is busy). No rooms were checked; try again in a moment.");
   }
   const nights = Math.max(1, Math.round((Date.parse(q.checkout) - Date.parse(q.checkin)) / 86_400_000));
   const mult = lodgingMultiplier(await countryAt(q.lon, q.lat).catch(() => undefined));

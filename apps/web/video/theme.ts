@@ -118,24 +118,17 @@ export function getTheme(vibe: Trip["vibe"]): VideoTheme {
   return THEMES[vibe] ?? THEMES.mixed;
 }
 
-export const KIND_META: Record<StopKind, { emoji: string; label: string }> = {
-  start: { emoji: "🚩", label: "Start" },
-  sight: { emoji: "🏛️", label: "Sight" },
-  food: { emoji: "🍽️", label: "Food" },
-  charge: { emoji: "⚡", label: "Charge" },
-  overnight: { emoji: "🌙", label: "Overnight" },
-  end: { emoji: "🏁", label: "Finish" },
-};
-
-/** Fallback photo gradients, keyed by stop kind. */
-export const KIND_GRADIENT: Record<StopKind, [string, string]> = {
-  start: ["#f97316", "#db2777"],
-  sight: ["#6366f1", "#06b6d4"],
-  food: ["#f59e0b", "#ef4444"],
-  charge: ["#22c55e", "#0ea5e9"],
-  overnight: ["#312e81", "#7c3aed"],
-  end: ["#db2777", "#7c3aed"],
+export const KIND_META: Record<StopKind, { label: string }> = {
+  start: { label: "Start" },
+  sight: { label: "Sight" },
+  food: { label: "Food" },
+  charge: { label: "Charge" },
+  overnight: { label: "Overnight" },
+  end: { label: "Finish" },
 };
 
 export const FONT_STACK =
   'var(--font-sans, "Geist"), "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+
+/** Titles and big numerals: the condensed cut, as on the web app's signs. */
+export const FONT_DISPLAY = `var(--font-display, "Sofia Sans Condensed"), ${FONT_STACK}`;

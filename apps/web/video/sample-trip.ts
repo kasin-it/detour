@@ -90,7 +90,7 @@ export const sampleTrip: Trip = {
       lat: 48.1985,
       lon: 16.3634,
       description: "Vienna's mile-long market: falafel, schnitzel and natural wine.",
-      // No imageUrl on purpose: exercises the gradient + emoji fallback.
+      // No imageUrl on purpose: exercises the no-photo card.
       wikiUrl: "https://en.wikipedia.org/wiki/Naschmarkt",
       durationMin: 90,
       country: "Austria",

@@ -1,168 +1,457 @@
 "use client";
 
 import "maplibre-gl/dist/maplibre-gl.css";
-import { useEffect, useRef } from "react";
-import type { Stop, Trip } from "../../../../agent/lib/trip";
-import { tripBounds } from "../../../../agent/lib/trip";
+import { LocateFixed, Minus, Plus, RotateCw } from "lucide-react";
+import type { ExpressionSpecification, Map as MapLibreMap, Marker, Popup } from "maplibre-gl";
+import { useEffect, useRef, useState } from "react";
+import type { LonLat, Trip } from "../../../../agent/lib/trip";
+import { cn } from "@/lib/utils";
+import { type Pin, PIN_GLYPHS, routeSegments, tripPins, viewBounds } from "./route-geometry";
+import { mapPadding, RouteSketch } from "./route-sketch";
 
-const STYLE = "https://tiles.openfreemap.org/styles/positron";
-
-export const KIND_EMOJI: Record<Stop["kind"], string> = {
-  start: "🚗",
-  sight: "📸",
-  food: "🍽️",
-  charge: "⚡",
-  overnight: "🛏️",
-  end: "🏁",
+const STYLES = {
+  light: "https://tiles.openfreemap.org/styles/positron",
+  dark: "https://tiles.openfreemap.org/styles/dark",
 };
 
-export const DAY_COLORS = ["#f97316", "#0ea5e9", "#a855f7", "#10b981", "#ef4444", "#eab308", "#ec4899", "#14b8a6"];
+/**
+ * How long a slow connection gets before the note about tiles appears. A map that can't load
+ * at all (style unreachable, no WebGL) says so at once; one that finishes late still takes over.
+ */
+const LOAD_BUDGET_MS = 7_000;
 
-/** Interactive MapLibre map of the route, stops numbered and coloured by day. */
+type Status = "loading" | "ready" | "failed";
+
+/**
+ * The trip on a real map. The route sketch is drawn first and the tiles fade in over it, so
+ * there is never an empty box: not while MapLibre loads, and not when it can't (no WebGL, tiles
+ * unreachable). The view keeps framing the route until the traveller moves it themselves.
+ */
 export function TripMap({
   trip,
+  day = 0,
   focusStopId,
   onSelectStop,
+  embedded = false,
   className,
 }: {
   trip: Trip;
+  /** Bring one day (1-based) forward; 0 shows the whole drive. */
+  day?: number;
   focusStopId?: string;
   onSelectStop?: (id: string) => void;
+  /** The map sits inside a scrolling page: zooming needs ctrl/two fingers so scrolling still works. */
+  embedded?: boolean;
   className?: string;
 }) {
   const container = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<import("maplibre-gl").Map | null>(null);
-  const markers = useRef(new Map<string, import("maplibre-gl").Marker>());
+  const live = useRef<{
+    map: MapLibreMap;
+    pins: Map<string, { pin: Pin; el: HTMLElement; marker: Marker }>;
+    popup: Popup;
+    moved: boolean;
+    fit: (animate: boolean) => void;
+  } | null>(null);
+  const [status, setStatus] = useState<Status>("loading");
+  const [attempt, setAttempt] = useState(0);
+  const dark = usePrefersDark();
+  // Read inside the map's event handlers, which outlive the render that created them.
+  const latest = useRef({ day, onSelectStop, trip });
+  latest.current = { day, onSelectStop, trip };
 
   useEffect(() => {
+    const el = container.current;
+    if (!el) return;
     let cancelled = false;
-    let map: import("maplibre-gl").Map | undefined;
-    void import("maplibre-gl").then((mod) => {
-      const maplibregl = ((mod as unknown as { default?: typeof mod }).default ?? mod) as typeof mod;
-      // Bundlers can't resolve MapLibre's worker; serve the prebuilt module worker from /public.
-      maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
-      if (cancelled || !container.current) return;
-      const [[w0, s0], [e0, n0]] = tripBounds(trip);
-      // Frame the drive; flight arcs (if any) run off toward home.
-      const pad = 0.15;
-      const w = w0 - pad, s = s0 - pad, e = e0 + pad, n = n0 + pad;
-      const m = new maplibregl.Map({
-        container: container.current,
-        style: STYLE,
-        bounds: [w, s, e, n],
-        fitBoundsOptions: { padding: 48 },
-        attributionControl: { compact: true },
-        cooperativeGestures: true,
-      });
-      map = m;
-      mapRef.current = m;
-      m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-      m.on("load", () => {
-        const map = m;
-        if (trip.flights?.length) {
-          map.addSource("flights", {
+    let map: MapLibreMap | undefined;
+    let loaded = false;
+    setStatus("loading");
+    const giveUp = window.setTimeout(() => {
+      if (!cancelled && !loaded) setStatus("failed");
+    }, LOAD_BUDGET_MS);
+    let settle: number | undefined;
+    let resizer: ResizeObserver | undefined;
+
+    void import("maplibre-gl")
+      .then((mod) => {
+        if (cancelled) return;
+        const maplibregl = ((mod as unknown as { default?: typeof mod }).default ?? mod) as typeof mod;
+        // Bundlers can't resolve MapLibre's worker; serve the prebuilt module worker from /public.
+        maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+        const padding = () => mapPadding(el.getBoundingClientRect());
+        const box = viewBounds(trip, latest.current.day);
+        const m = new maplibregl.Map({
+          container: el,
+          style: dark ? STYLES.dark : STYLES.light,
+          ...(box ? { bounds: box, fitBoundsOptions: { padding: padding(), maxZoom: 13.5 } } : {}),
+          attributionControl: false,
+          cooperativeGestures: embedded,
+          dragRotate: false,
+          pitchWithRotate: false,
+          touchPitch: false,
+          maxZoom: 17,
+        });
+        map = m;
+        m.touchZoomRotate.disableRotation();
+        m.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
+
+        const colors = roadColors();
+        const popup = new maplibregl.Popup({ className: "detour-popup", closeButton: false, maxWidth: "236px", offset: 16 });
+        const pins = new Map<string, { pin: Pin; el: HTMLElement; marker: Marker }>();
+        const state = {
+          map: m,
+          pins,
+          popup,
+          moved: false,
+          fit: (animate: boolean) => {
+            const target = viewBounds(latest.current.trip, latest.current.day);
+            if (target) m.fitBounds(target, { padding: padding(), maxZoom: 13.5, duration: animate ? 650 : 0 });
+          },
+        };
+        // Only a gesture counts as the traveller taking over the view; our own fits don't.
+        m.on("movestart", (event) => {
+          if ((event as { originalEvent?: unknown }).originalEvent) state.moved = true;
+        });
+        // Before the first load, an error with no source behind it is the style itself failing
+        // (offline, tile host down): say so now instead of waiting out the clock. Listening here
+        // also keeps MapLibre from printing every failed tile to the console.
+        m.on("error", (event) => {
+          const fromSource = "sourceId" in event || "tile" in event;
+          if (!cancelled && !loaded && !fromSource) setStatus("failed");
+        });
+        m.on("webglcontextlost", () => !cancelled && setStatus("failed"));
+        m.on("webglcontextrestored", () => !cancelled && setStatus("ready"));
+
+        m.on("load", () => {
+          if (cancelled) return;
+          loaded = true;
+          window.clearTimeout(giveUp);
+          // The attribution opens itself on wide maps; keep it folded behind its button.
+          el.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
+          el.querySelector(".maplibregl-ctrl-attrib")?.removeAttribute("open");
+
+          if (trip.flights?.length) {
+            m.addSource("flights", {
+              type: "geojson",
+              data: {
+                type: "FeatureCollection",
+                features: trip.flights.map((f) => ({
+                  type: "Feature" as const,
+                  properties: {},
+                  geometry: { type: "LineString" as const, coordinates: arc([f.from.lon, f.from.lat], [f.to.lon, f.to.lat]) },
+                })),
+              },
+            });
+            m.addLayer({
+              id: "flights",
+              type: "line",
+              source: "flights",
+              layout: { "line-cap": "round" },
+              paint: { "line-color": colors.flight, "line-width": 2, "line-dasharray": [1.5, 2.5] },
+            });
+            // The far end of each flight: home on the way out, home again on the way back.
+            for (const f of trip.flights) {
+              const far = f.direction === "return" ? f.to : f.from;
+              const plate = document.createElement("div");
+              plate.className = "detour-plane";
+              plate.textContent = far.iata;
+              plate.title = `${far.city} (${far.iata})`;
+              new maplibregl.Marker({ element: plate }).setLngLat([far.lon, far.lat]).addTo(m);
+            }
+          }
+
+          m.addSource("route", {
             type: "geojson",
             data: {
               type: "FeatureCollection",
-              features: trip.flights.map((f) => ({
+              features: routeSegments(trip).map((seg) => ({
                 type: "Feature" as const,
-                properties: {},
-                geometry: { type: "LineString" as const, coordinates: arc([f.from.lon, f.from.lat], [f.to.lon, f.to.lat]) },
+                properties: { day: seg.day, back: seg.back },
+                geometry: { type: "LineString" as const, coordinates: seg.coords },
               })),
             },
           });
-          map.addLayer({
-            id: "flights",
+          const width = (extra: number): ExpressionSpecification => ["interpolate", ["linear"], ["zoom"], 5, 3 + extra, 12, 5.5 + extra];
+          m.addLayer({
+            id: "route-casing",
             type: "line",
-            source: "flights",
-            layout: { "line-cap": "round" },
-            paint: { "line-color": "#0284c7", "line-width": 2.5, "line-dasharray": [2, 2] },
+            source: "route",
+            layout: { "line-cap": "round", "line-join": "round" },
+            paint: { "line-color": colors.casing, "line-width": width(3), "line-opacity": dayOpacity(latest.current.day) },
           });
-          for (const f of trip.flights) {
-            for (const a of [f.direction === "return" ? f.to : f.from]) {
-              const el = document.createElement("div");
-              el.textContent = `✈️ ${a.iata}`;
-              el.style.cssText = "background:#0284c7;color:white;font:600 11px system-ui;padding:3px 7px;border-radius:9999px;border:2px solid white;box-shadow:0 2px 8px rgb(0 0 0 / .25)";
-              new maplibregl.Marker({ element: el }).setLngLat([a.lon, a.lat]).addTo(map);
-            }
+          m.addLayer({
+            id: "route-core",
+            type: "line",
+            source: "route",
+            layout: { "line-cap": "round", "line-join": "round" },
+            paint: {
+              "line-color": ["case", ["boolean", ["get", "back"], false], colors.back, colors.out],
+              "line-width": width(0),
+              "line-opacity": dayOpacity(latest.current.day),
+            },
+          });
+
+          for (const pin of tripPins(trip)) {
+            const pinEl = pinElement(pin);
+            pinEl.addEventListener("click", (event) => {
+              event.stopPropagation();
+              latest.current.onSelectStop?.(pin.id);
+            });
+            // A plate hangs from its glyph: the glyph sits on the town, the name runs off to the right.
+            const marker = (
+              pin.kind === "stop"
+                ? new maplibregl.Marker({ element: pinEl })
+                : new maplibregl.Marker({ element: pinEl, anchor: "left", offset: [-14, 0] })
+            )
+              .setLngLat([pin.lon, pin.lat])
+              .addTo(m);
+            pins.set(pin.id, { pin, el: pinEl, marker });
           }
-        }
-        map.addSource("route", {
-          type: "geojson",
-          data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: trip.route.coords } },
+          markDay(pins, latest.current.day);
+          live.current = state;
+
+          // Swap the sketch for the map once its first tiles are drawn, or shortly after regardless.
+          const show = () => {
+            if (cancelled) return;
+            window.clearTimeout(settle);
+            setStatus("ready");
+          };
+          void m.once("idle").then(show);
+          settle = window.setTimeout(show, 2500);
         });
-        map.addLayer({
-          id: "route-casing",
-          type: "line",
-          source: "route",
-          layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#ffffff", "line-width": 8, "line-opacity": 0.9 },
+
+        // Chat layouts settle after the map is created (panes open, the page scrolls into place).
+        // Until the traveller moves the map, keep the route framed through every resize.
+        resizer = new ResizeObserver(() => {
+          if (!state.moved) state.fit(false);
         });
-        map.addLayer({
-          id: "route",
-          type: "line",
-          source: "route",
-          layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#f97316", "line-width": 4.5 },
-        });
-        let n = 0;
-        for (const stop of trip.stops) {
-          const el = document.createElement("button");
-          el.type = "button";
-          const color = DAY_COLORS[(stop.day - 1) % DAY_COLORS.length]!;
-          const label = stop.kind === "start" || stop.kind === "end" || stop.kind === "overnight" ? KIND_EMOJI[stop.kind] : String(++n);
-          el.textContent = label;
-          el.title = `${stop.name} · Day ${stop.day}`;
-          el.style.cssText = `width:28px;height:28px;border-radius:9999px;background:${color};color:white;font:600 12px/28px system-ui;text-align:center;border:2.5px solid white;box-shadow:0 2px 8px rgb(0 0 0 / .25);cursor:pointer;padding:0`;
-          el.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            onSelectStop?.(stop.id);
-          });
-          const popup = new maplibregl.Popup({ offset: 18, closeButton: false }).setHTML(
-            `<div style="font:13px system-ui;max-width:220px">${stop.imageUrl ? `<img src="${stop.imageUrl}" alt="" style="width:100%;height:100px;object-fit:cover;border-radius:6px;margin-bottom:6px"/>` : ""}<b>${escapeHtml(stop.name)}</b><br/><span style="color:#666">Day ${stop.day} · ${stop.kind}</span></div>`,
-          );
-          const marker = new maplibregl.Marker({ element: el }).setLngLat([stop.lon, stop.lat]).setPopup(popup).addTo(map);
-          markers.current.set(stop.id, marker);
-        }
+        resizer.observe(el);
+      })
+      .catch(() => {
+        if (!cancelled) setStatus("failed");
       });
-    });
+
     return () => {
       cancelled = true;
-      markers.current.clear();
+      window.clearTimeout(giveUp);
+      window.clearTimeout(settle);
+      resizer?.disconnect();
+      live.current = null;
       map?.remove();
-      mapRef.current = null;
     };
-    // Rebuild only when the trip itself changes.
+    // Rebuild only for a different trip, the other colour scheme, or a retry.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trip.id]);
+  }, [trip.id, dark, attempt, embedded]);
 
+  // Bring a day forward: its road at full strength, its stops numbered, the view around it.
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !focusStopId) return;
-    const stop = trip.stops.find((s) => s.id === focusStopId);
-    if (!stop) return;
-    map.flyTo({ center: [stop.lon, stop.lat], zoom: Math.max(map.getZoom(), 9), duration: 900 });
-    const marker = markers.current.get(focusStopId);
-    if (marker && !marker.getPopup()?.isOpen()) marker.togglePopup();
-  }, [focusStopId, trip]);
+    const state = live.current;
+    if (!state || status !== "ready") return;
+    for (const layer of ["route-casing", "route-core"]) {
+      if (state.map.getLayer(layer)) state.map.setPaintProperty(layer, "line-opacity", dayOpacity(day));
+    }
+    markDay(state.pins, day);
+    state.popup.remove();
+    state.moved = false;
+    state.fit(true);
+  }, [day, status]);
 
-  return <div className={className} ref={container} />;
+  // Go to a stop picked in the itinerary (or on the map).
+  useEffect(() => {
+    const state = live.current;
+    if (!state || status !== "ready") return;
+    let target: { pin: Pin; el: HTMLElement } | undefined;
+    for (const entry of state.pins.values()) {
+      const selected = focusStopId !== undefined && entry.pin.stopIds.includes(focusStopId);
+      entry.el.toggleAttribute("data-selected", selected);
+      entry.el.style.zIndex = selected ? "3" : "";
+      if (selected) target = entry;
+    }
+    if (!target) {
+      state.popup.remove();
+      return;
+    }
+    const { pin } = target;
+    state.moved = true;
+    state.map.easeTo({ center: [pin.lon, pin.lat], zoom: Math.max(state.map.getZoom(), 10.5), duration: 700 });
+    state.popup.setLngLat([pin.lon, pin.lat]).setDOMContent(popupContent(pin)).addTo(state.map);
+  }, [focusStopId, status]);
+
+  return (
+    <div className={cn("relative isolate overflow-hidden bg-muted", className)}>
+      <RouteSketch
+        className={cn("absolute inset-0 transition-opacity duration-300", status === "ready" && "pointer-events-none opacity-0")}
+        day={day}
+        trip={trip}
+      />
+      <div
+        aria-label={`Map of ${trip.title}`}
+        className={cn("absolute inset-0 transition-opacity duration-300", status === "ready" ? "opacity-100" : "opacity-0")}
+        ref={container}
+        role="application"
+      />
+      {status === "ready" ? (
+        <div className="absolute top-3 right-3 z-10 flex flex-col overflow-hidden rounded-md border bg-card text-card-foreground shadow-sm">
+          <MapButton label="Zoom in" onClick={() => live.current?.map.zoomIn()}>
+            <Plus />
+          </MapButton>
+          <MapButton label="Zoom out" onClick={() => live.current?.map.zoomOut()}>
+            <Minus />
+          </MapButton>
+          <MapButton
+            label="Show the whole route"
+            onClick={() => {
+              const state = live.current;
+              if (!state) return;
+              state.moved = false;
+              state.fit(true);
+            }}
+          >
+            <LocateFixed />
+          </MapButton>
+        </div>
+      ) : null}
+      {status === "failed" ? (
+        // Above the day picker, which sits along the bottom edge on a trip of more than one day.
+        <div
+          className={cn(
+            "absolute right-3 left-3 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md border bg-card px-3 py-2 text-card-foreground text-xs shadow-sm",
+            trip.days.length > 1 ? "bottom-14" : "bottom-3",
+          )}
+          role="status"
+        >
+          <span>The map tiles didn’t load, so this is the route on its own.</span>
+          <button
+            className="inline-flex items-center gap-1 rounded-sm font-medium underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => setAttempt((n) => n + 1)}
+            type="button"
+          >
+            <RotateCw aria-hidden="true" className="size-3.5" /> Load the map again
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
-/** A gentle great-circle-ish arc between two points, for drawing flights. */
-function arc(a: [number, number], b: [number, number]): [number, number][] {
-  const pts: [number, number][] = [];
+function MapButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      aria-label={label}
+      className="flex size-8 items-center justify-center outline-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&:not(:first-child)]:border-t [&_svg]:size-4"
+      onClick={onClick}
+      title={label}
+      type="button"
+    >
+      {children}
+    </button>
+  );
+}
+
+function usePrefersDark(): boolean {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-color-scheme: dark)");
+    const read = () => setDark(query.matches);
+    read();
+    query.addEventListener("change", read);
+    return () => query.removeEventListener("change", read);
+  }, []);
+  return dark;
+}
+
+/** The map canvas can't read CSS variables, so resolve the road colours once per map. */
+function roadColors(): { casing: string; out: string; back: string; flight: string } {
+  const css = getComputedStyle(document.documentElement);
+  const read = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
+  return {
+    casing: read("--road", "#1b2026"),
+    out: read("--sign", "#ffc800"),
+    back: read("--scenic-road", "#2fb574"),
+    flight: read("--motorway", "#1f52bd"),
+  };
+}
+
+function dayOpacity(day: number): ExpressionSpecification | number {
+  return day > 0 ? ["case", ["==", ["get", "day"], day], 1, 0.22] : 1;
+}
+
+function markDay(pins: Map<string, { pin: Pin; el: HTMLElement }>, day: number) {
+  for (const { pin, el } of pins.values()) {
+    const inDay = day > 0 && pin.day === day;
+    el.toggleAttribute("data-active", inDay && pin.kind === "stop");
+    el.toggleAttribute("data-dim", day > 0 && !inDay && pin.kind === "stop");
+  }
+}
+
+function pinElement(pin: Pin): HTMLElement {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.className = "detour-pin";
+  el.dataset.kind = pin.kind;
+  const what = pin.kind === "night" ? "Night in" : pin.kind === "home" ? "Start and finish:" : pin.kind === "start" ? "Start:" : pin.kind === "end" ? "Finish:" : "";
+  el.setAttribute("aria-label", `${what} ${pin.name}`.trim());
+  const mark = document.createElement("span");
+  mark.className = "detour-pin-mark";
+  if (pin.kind === "stop") {
+    mark.textContent = String(pin.order ?? "");
+    el.title = pin.name;
+  } else {
+    mark.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PIN_GLYPHS[pin.kind]}</svg>`;
+    const label = document.createElement("span");
+    label.className = "detour-pin-label";
+    label.textContent = pin.name;
+    el.append(label);
+    el.style.zIndex = "2";
+  }
+  el.prepend(mark);
+  return el;
+}
+
+function popupContent(pin: Pin): HTMLElement {
+  const root = document.createElement("div");
+  if (pin.imageUrl) {
+    const img = document.createElement("img");
+    img.className = "detour-popup-photo";
+    img.alt = "";
+    img.src = pin.imageUrl;
+    root.append(img);
+  }
+  const text = document.createElement("div");
+  text.className = "detour-popup-text";
+  const name = document.createElement("span");
+  name.className = "detour-popup-name";
+  name.textContent = pin.name;
+  const meta = document.createElement("span");
+  meta.className = "detour-popup-meta";
+  meta.textContent =
+    pin.kind === "night"
+      ? pin.stopIds.length > 1
+        ? `${pin.stopIds.length} nights here`
+        : `Night ${pin.day}`
+      : pin.kind === "home"
+        ? "Start and finish"
+        : pin.kind === "start"
+          ? "Start"
+          : pin.kind === "end"
+            ? "Finish"
+            : `Day ${pin.day}, stop ${pin.order ?? ""}`.trim();
+  text.append(name, meta);
+  root.append(text);
+  return root;
+}
+
+/** A gentle arc between two points, for drawing flights. */
+function arc(a: LonLat, b: LonLat): LonLat[] {
+  const pts: LonLat[] = [];
   const dx = b[0] - a[0];
   const dy = b[1] - a[1];
-  const bend = Math.hypot(dx, dy) * 0.18;
+  const length = Math.hypot(dx, dy) || 1;
+  const bend = length * 0.18;
   for (let i = 0; i <= 32; i++) {
     const t = i / 32;
     const lift = Math.sin(Math.PI * t) * bend;
-    pts.push([a[0] + dx * t - (dy / Math.hypot(dx, dy || 1)) * lift, a[1] + dy * t + (dx / Math.hypot(dx, dy || 1)) * lift]);
+    pts.push([a[0] + dx * t - (dy / length) * lift, a[1] + dy * t + (dx / length) * lift]);
   }
   return pts;
-}
-
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }

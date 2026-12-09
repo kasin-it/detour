@@ -15,7 +15,7 @@ export default defineTool({
     adults: z.number().int().min(1).max(12),
     maxTotalEur: z.number().positive().optional().describe("Max total price for the whole stay."),
   }),
-  label: { start: ({ place }) => `Finding hotels in ${place}` },
+  label: { start: ({ place }) => `Checking beds in ${place}` },
   async execute(input, ctx) {
     const { searchHotels } = await import("../lib/hotels");
     const { addDays, bookingComLink } = await import("../lib/links");

@@ -22,7 +22,7 @@ export default defineTool({
     returnDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     passengers: z.number().int().min(1).max(9).default(1),
   }),
-  label: { start: ({ from, to }) => `Checking flights ${from.name} → ${to.name}` },
+  label: { start: ({ from, to }) => `Checking flights, ${from.name} to ${to.name}` },
   async execute(input) {
     const { planFlight } = await import("../lib/flights");
     const { haversineKm } = await import("../lib/geo");

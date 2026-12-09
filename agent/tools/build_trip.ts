@@ -1,7 +1,7 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import type { BookingLink, FlightLeg, LonLat, Stop, Trip, TripDay } from "../lib/trip";
-import { formatDuration } from "../lib/trip";
+import type { BookingLink, FlightLeg, LonLat, Stop, Trip, TripDay, WayBack } from "../lib/trip";
+import { formatDuration, placeLabel } from "../lib/trip";
 
 const point = z.object({
   name: z.string().min(1).describe("Specific, geocodable name incl. town, e.g. 'Charles Bridge, Prague'."),
@@ -49,6 +49,13 @@ const inputSchema = z.object({
     .min(1)
     .max(14),
   end: point.optional().describe("Final destination if it isn't the last day's last stop (e.g. home for a loop)."),
+  wayBack: z
+    .enum(["different", "same"])
+    .optional()
+    .describe(
+      "Own-car trips that drive home again. 'different': the drive home uses other roads than the way out, with its own stops on the last day(s), so the group sees something new; you design that return leg. " +
+        "'same': the quickest road straight home, no new stops. Either way the trip ends at `start` (it is added as `end` if you leave it out). Omit for one-way trips and fly-drives.",
+    ),
   flights: z
     .object({
       flyInFrom: point.optional().describe("Fly-drive: home city the group flies FROM to reach `start` on day 1."),
@@ -65,14 +72,15 @@ export default defineTool({
   description:
     "Build (or rebuild) the full road trip: geocodes every stop, routes the drive with real roads, splits it into days, " +
     "adds photos and blurbs from Wikipedia, weather per day, a cost estimate (fuel/charging, tolls & vignettes, hotels, food, " +
-    "tickets) and prefilled booking links. The web app renders the result as an interactive map, itinerary and share video. " +
-    "Call it again with the full itinerary to apply any change.",
+    "tickets) and prefilled booking links. On a round trip it also measures the drive home against the way out. The web app " +
+    "shows the result as a map, a day-by-day itinerary and a share video. Call it again with the full itinerary to apply any change.",
   inputSchema,
-  label: { start: ({ title }) => `Planning “${title}”` },
+  label: { start: ({ title }) => `Routing “${title}”` },
   async execute(input, ctx) {
     const signal = ctx.abortSignal;
-    const [{ geocode, drivingRoute, wikiLookup, dailyWeather, mapLimit }, { kmByCountry, estimateCosts, countryAt }, links, { planFlight }] =
+    const [{ geocode, drivingRoute, quickestDrive, overlapPct, wikiLookup, dailyWeather, mapLimit }, { kmByCountry, estimateCosts, countryAt }, links, { planFlight }] =
       await Promise.all([import("../lib/geo"), import("../lib/costs"), import("../lib/links"), import("../lib/flights")]);
+    const { haversineKm } = await import("../lib/geo");
     const warnings: string[] = [];
 
     const resolve = async (p: { name: string; lat?: number; lon?: number }, near?: Pt): Promise<Pt | null> => {
@@ -97,7 +105,10 @@ export default defineTool({
       for (const s of d.stops) slots.push({ dayIdx, kind: "stop", src: s, pt: null });
       if (d.overnight && dayIdx < input.days.length - 1) slots.push({ dayIdx, kind: "overnight", src: d.overnight, pt: null });
     });
-    if (input.end) slots.push({ dayIdx: input.days.length - 1, kind: "end", src: input.end, pt: null });
+    const flyDrive = Boolean(input.flights?.flyInFrom || input.flights?.flyHomeTo);
+    // A trip that drives home ends where it began, whether or not the planner spelled that out.
+    const end = input.end ?? (input.wayBack && !flyDrive ? { name: input.start.name, lat: start.lat, lon: start.lon } : undefined);
+    if (end) slots.push({ dayIdx: input.days.length - 1, kind: "end", src: end, pt: null });
     // Places with coordinates resolve offline in parallel; the rest are geocoded
     // in order, each biased toward the previous point (a day's drive away at most).
     await mapLimit(slots, 6, async (slot) => {
@@ -116,7 +127,6 @@ export default defineTool({
 
     // Wikipedia: photos + blurbs, and a sanity check on coordinates. Wikipedia's
     // geotags are reliable; when the planner's guess is >15 km off, snap to them.
-    const { haversineKm } = await import("../lib/geo");
     const enriched = await mapLimit(placed, 3, async (s) => {
       if (s.kind === "end") return null;
       const w = await wikiLookup(s.pt.name, signal, s.pt, 120).catch(() => null);
@@ -132,21 +142,88 @@ export default defineTool({
     });
 
     // One continuous drive: start → (day stops → overnight)* → end.
-    const waypoints: Pt[] = [start, ...placed.map((s) => s.pt)];
-    const route = await drivingRoute(
-      waypoints.map((w) => [w.lon, w.lat] as LonLat),
-      signal,
-    );
+    const routeThrough = () =>
+      drivingRoute(
+        [start, ...placed.map((s) => s.pt)].map((w) => [w.lon, w.lat] as LonLat),
+        signal,
+      );
+    let route = await routeThrough();
+
+    // A pin far from any road is a bad coordinate (a "sea cave" guessed 70 km offshore).
+    // Look the name up near where the road goes; failing that, pin it to the road.
+    let moved = false;
+    await mapLimit(placed, 3, async (s, i) => {
+      const off = route.snapKm[i + 1] ?? 0;
+      const onRoad = route.snapped[i + 1];
+      if (off < 3 || !onRoad) return;
+      const near = { lat: onRoad[1], lon: onRoad[0] };
+      const g = await geocode(s.pt.name, signal, near, 60).catch(() => null);
+      const fixed = g && haversineKm(g, s.pt) > 2 ? { lat: g.lat, lon: g.lon } : near;
+      s.pt = { ...s.pt, ...fixed, country: (await countryAt(fixed.lon, fixed.lat).catch(() => undefined)) ?? s.pt.country };
+      warnings.push(`"${s.pt.name}" was placed ${Math.round(off)} km from any road; moved the pin to ${g ? "its mapped location" : "the nearest road"}. Check the spot.`);
+      moved = true;
+    });
+    if (moved) route = await routeThrough().catch(() => route);
 
     // Leg i goes from waypoints[i] to waypoints[i+1]; waypoint i+1 is placed[i].
+    const waypoints: Pt[] = [start, ...placed.map((s) => s.pt)];
     const dayKm = input.days.map(() => 0);
     const dayMin = input.days.map(() => 0);
+    const dayEnds = input.days.map(() => 0);
     placed.forEach((s, i) => {
       const leg = route.legs[i];
       if (!leg) return;
       dayKm[s.dayIdx]! += leg.distanceKm;
       dayMin[s.dayIdx]! += leg.durationMin;
+      dayEnds[s.dayIdx] = route.legEnds[i] ?? dayEnds[s.dayIdx]!;
     });
+    // A day with no placed stops ends where the day before did.
+    for (let i = 0; i < dayEnds.length; i++) dayEnds[i] = Math.max(dayEnds[i]!, i > 0 ? dayEnds[i - 1]! : 0);
+
+    // The drive home. On a loop, compare it with the way out so the traveller can pick
+    // between new roads and the quickest return; on a one-way drive, say how far home is.
+    let wayBack: WayBack | undefined;
+    let driveHome: Trip["driveHome"];
+    const last = waypoints.at(-1)!;
+    if (!flyDrive && placed.length >= 2) {
+      const homeGapKm = haversineKm(start, last);
+      if (homeGapKm < 25 && route.distanceKm > 60) {
+        // The turnaround is the waypoint farthest from home; everything after it heads back.
+        let turn = 1;
+        for (let i = 1; i < waypoints.length - 1; i++) {
+          if (haversineKm(start, waypoints[i]!) > haversineKm(start, waypoints[turn]!)) turn = i;
+        }
+        const coordIndex = route.legEnds[turn - 1] ?? 0;
+        const backLegs = route.legs.slice(turn);
+        const repeatPct = overlapPct(route.coords.slice(coordIndex), route.coords.slice(0, coordIndex + 1));
+        const fastest = await quickestDrive([waypoints[turn]!.lon, waypoints[turn]!.lat], [start.lon, start.lat], signal).catch(() => undefined);
+        // The day list marks whole days, so the way back starts on the first day driven mostly
+        // after the turnaround. The turnaround itself is often a sight a few hundred metres
+        // before that night's bed, and that day still belongs to the way out.
+        const backKm = input.days.map(() => 0);
+        placed.forEach((s, i) => {
+          if (i >= turn) backKm[s.dayIdx]! += route.legs[i]?.distanceKm ?? 0;
+        });
+        const firstBackDay = backKm.findIndex((km, d) => km > 0 && km >= dayKm[d]! / 2);
+        wayBack = {
+          mode: repeatPct >= 55 ? "same" : "different",
+          fromDay: (firstBackDay >= 0 ? firstBackDay : input.days.length - 1) + 1,
+          coordIndex,
+          distanceKm: Math.round(backLegs.reduce((sum, l) => sum + l.distanceKm, 0)),
+          durationMin: Math.round(backLegs.reduce((sum, l) => sum + l.durationMin, 0)),
+          repeatPct,
+          ...(fastest ? { fastest: { distanceKm: Math.round(fastest.distanceKm), durationMin: Math.round(fastest.durationMin) } } : {}),
+        };
+        if (input.wayBack === "different" && wayBack.mode === "same") {
+          warnings.push(
+            `The way back runs along the way out for ${repeatPct}% of its length, so it is not a different road home. Route the return through other towns (a parallel valley, the other side of the lake or range) and rebuild.`,
+          );
+        }
+      } else if (homeGapKm > 40) {
+        const home = await quickestDrive([last.lon, last.lat], [start.lon, start.lat], signal).catch(() => undefined);
+        if (home) driveHome = { distanceKm: Math.round(home.distanceKm), durationMin: Math.round(home.durationMin) };
+      }
+    }
 
     // Enrich stops with Wikipedia photos and blurbs.
     const stops: Stop[] = [
@@ -170,6 +247,7 @@ export default defineTool({
         imageUrl: w?.imageUrl,
         wikiUrl: w?.url,
         durationMin: src.durationMin,
+        ...(route.legs[i] ? { driveKm: Math.round(route.legs[i]!.distanceKm), driveMin: Math.round(route.legs[i]!.durationMin) } : {}),
       });
     });
 
@@ -273,7 +351,10 @@ export default defineTool({
         distanceKm: Math.round(route.distanceKm),
         durationMin: Math.round(route.durationMin),
         countries,
+        dayEnds,
       },
+      ...(wayBack ? { wayBack } : {}),
+      ...(driveHome ? { driveHome } : {}),
       ...(flightLegs.length ? { flights: flightLegs } : {}),
       costs,
       bookings: [],
@@ -283,7 +364,7 @@ export default defineTool({
   },
   toModelOutput({ trip, warnings }: { trip: Trip; warnings: string[] }) {
     const lines = [
-      `Trip "${trip.title}" (id ${trip.id}) built and shown to the user as an interactive map + itinerary card with a "Make trip video" button.`,
+      `Trip "${trip.title}" (id ${trip.id}) built. The user now sees it next to the chat: the route on a map, the days with every stop, the budget, and a "Make trip video" button.`,
       `Total: ${trip.route.distanceKm} km, ${formatDuration(trip.route.durationMin)} driving, countries: ${trip.route.countries.join(", ") || "n/a"}.`,
       ...trip.days.map(
         (d) =>
@@ -297,14 +378,37 @@ export default defineTool({
         (f) =>
           `Flight (${f.direction}) ${f.from.iata} ${f.from.city} → ${f.to.iata} ${f.to.city}${f.date ? ` on ${f.date}` : ""}: ${f.distanceKm} km, ~${formatDuration(f.durationMin)}, typically €${f.farePerPerson.low}–${f.farePerPerson.high}/person one way (estimate; prices via the Google Flights/Skyscanner links).`,
       ),
+      ...(trip.wayBack ? [wayBackLine(trip)] : []),
+      ...(trip.driveHome
+        ? [
+            `This plan ends ${trip.driveHome.distanceKm} km (≈ ${formatDuration(trip.driveHome.durationMin)} of driving) from where it started and has no way home yet. If they are in their own car, ask whether to add the drive home, and offer a different road back (wayBack "different") against the quickest one (wayBack "same").`,
+          ]
+        : []),
       `Estimated cost €${trip.costs.total} total, €${trip.costs.perPerson}/person (${trip.costs.flights ? `flights ${trip.costs.flights}, ` : ""}fuel ${trip.costs.fuel}, tolls ${trip.costs.tolls}, lodging ${trip.costs.lodging}, food ${trip.costs.food}, activities ${trip.costs.activities}).`,
       ...trip.costs.notes.map((n) => `- ${n}`),
       ...warnings.map((w) => `Warning: ${w}`),
-      "The card already shows all of this — reply with a short highlight summary, not a full repeat.",
+      "They can already see all of this. Reply with your verdict, one line per day, the numbers that matter and the detour; do not repeat the itinerary.",
     ];
     return { type: "text", value: lines.join("\n") };
   },
 });
+
+function wayBackLine(trip: Trip): string {
+  const w = trip.wayBack!;
+  const turn = trip.stops.find((s) => {
+    const c = trip.route.coords[w.coordIndex];
+    return c && Math.abs(s.lon - c[0]) < 0.02 && Math.abs(s.lat - c[1]) < 0.02;
+  });
+  const from = turn ? ` from ${placeLabel(turn.name).name}` : "";
+  const direct = w.fastest ? ` The quickest road straight home${from} is ${w.fastest.distanceKm} km / ${formatDuration(w.fastest.durationMin)}.` : "";
+  const quickestAlready = w.fastest !== undefined && w.durationMin - w.fastest.durationMin <= 5;
+  if (w.mode === "same") {
+    return `Way back (day ${w.fromDay} on${from}): ${w.distanceKm} km / ${formatDuration(w.durationMin)}, retracing the way out (${w.repeatPct}% the same road).${direct} Offer a different road home with a stop or two they have not seen; if they want it, rebuild with wayBack "different" and a return leg through other towns.`;
+  }
+  return quickestAlready
+    ? `Way back (day ${w.fromDay} on${from}): ${w.distanceKm} km / ${formatDuration(w.durationMin)}. It is the quickest road home and still a different one from the way out (${w.repeatPct}% repeats). If they want more to see on the way back, add a stop or two and rebuild with wayBack "different".`
+    : `Way back (day ${w.fromDay} on${from}): ${w.distanceKm} km / ${formatDuration(w.durationMin)} on a different road than the way out (${w.repeatPct}% of it repeats roads already driven).${direct} The trip view offers a switch to the quickest road home; if they ask for it, rebuild with wayBack "same".`;
+}
 
 const GENERIC = new Set([
   "cave", "beach", "praia", "waterfront", "castle", "schloss", "lake", "old", "town", "city", "centre", "center", "fortress",

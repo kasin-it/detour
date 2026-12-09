@@ -49,9 +49,9 @@ export function flightLinks(from: Airport, to: Airport, date: string | undefined
   const q = `Flights from ${from.iata} to ${to.iata}${date ? ` on ${date}` : ""} one way for ${passengers} adult${passengers > 1 ? "s" : ""}`;
   const sky = date ? `${date.slice(2, 4)}${date.slice(5, 7)}${date.slice(8, 10)}/` : "";
   return [
-    { label: `Google Flights ${from.iata} → ${to.iata}`, url: `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}`, kind: "transport" },
+    { label: `Google Flights ${from.iata}–${to.iata}`, url: `https://www.google.com/travel/flights?q=${encodeURIComponent(q)}`, kind: "transport" },
     {
-      label: `Skyscanner ${from.iata} → ${to.iata}`,
+      label: `Skyscanner ${from.iata}–${to.iata}`,
       url: `https://www.skyscanner.net/transport/flights/${from.iata.toLowerCase()}/${to.iata.toLowerCase()}/${sky}?adultsv2=${passengers}`,
       kind: "transport",
     },

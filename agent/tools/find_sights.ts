@@ -11,7 +11,7 @@ export default defineTool({
     lon: z.number(),
     radiusKm: z.number().min(1).max(10).default(8),
   }),
-  label: { start: ({ place }) => `Looking for sights near ${place}` },
+  label: { start: ({ place }) => `Scouting around ${place}` },
   async execute(input, ctx) {
     const { sightsNear } = await import("../lib/geo");
     const sights = await sightsNear(input.lat, input.lon, input.radiusKm, 8, ctx.abortSignal);

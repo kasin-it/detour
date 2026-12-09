@@ -139,7 +139,7 @@ export function estimateCosts(input: {
     }
     if (c.vignette && km > 5) {
       tolls += c.vignette.price;
-      notes.push(`${c.vignette.label}: €${c.vignette.price}`);
+      notes.push(`${c.vignette.label}: €${Number.isInteger(c.vignette.price) ? c.vignette.price : c.vignette.price.toFixed(2)}`);
     }
   }
   const rooms = Math.max(1, Math.ceil(input.travelers / 2));
@@ -156,7 +156,7 @@ export function estimateCosts(input: {
     input.vehicle.fuel === "ev"
       ? `Charging at ~€${FAST_CHARGE_EUR_PER_KWH}/kWh fast-charge, ${input.vehicle.consumptionPer100km} kWh/100 km`
       : `Fuel at local ${input.vehicle.fuel} averages, ${input.vehicle.consumptionPer100km} L/100 km`,
-    `${rooms} room(s) per night at local average hotel prices`,
+    `${rooms} ${rooms === 1 ? "room" : "rooms"} a night at local average hotel prices`,
   );
   const r = (n: number) => Math.round(n);
   return {

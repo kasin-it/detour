@@ -25,6 +25,9 @@ export interface Stop {
   /** Suggested time spent at the stop. */
   durationMin?: number;
   country?: string;
+  /** The drive from the previous stop to this one. */
+  driveKm?: number;
+  driveMin?: number;
 }
 
 export interface Weather {
@@ -109,6 +112,25 @@ export interface Booking {
   sandbox: boolean;
 }
 
+/**
+ * The drive home on a round trip by car, measured against the way out so the
+ * traveller can choose between seeing something new and getting back fast.
+ */
+export interface WayBack {
+  /** "different": comes home on roads the way out didn't use. "same": retraces the way out. */
+  mode: "different" | "same";
+  /** First trip day whose driving heads home. */
+  fromDay: number;
+  /** Index into `route.coords` where the way back begins (the turnaround). */
+  coordIndex: number;
+  distanceKm: number;
+  durationMin: number;
+  /** Share of the way back (0–100) that runs along roads already driven on the way out. */
+  repeatPct: number;
+  /** The quickest drive straight home from the turnaround, for comparison. */
+  fastest?: { distanceKm: number; durationMin: number };
+}
+
 export interface Traveler {
   name: string;
   budgetEur?: number;
@@ -133,7 +155,16 @@ export interface Trip {
     distanceKm: number;
     durationMin: number;
     countries: string[];
+    /** For each day, the index into `coords` where that day's driving ends. */
+    dayEnds?: number[];
   };
+  /** Round trips by car: how the drive home compares with the way out. */
+  wayBack?: WayBack;
+  /**
+   * One-way drives with no flight home: the quickest drive back to the start,
+   * so the app can offer to plan it. Absent for loops and fly-drives.
+   */
+  driveHome?: { distanceKm: number; durationMin: number };
   /** Fly-drive legs: flight to the start and/or home from the end. */
   flights?: FlightLeg[];
   costs: CostBreakdown;
@@ -146,6 +177,30 @@ export function formatDuration(min: number): string {
   const m = Math.round(min % 60);
   if (h === 0) return `${m} min`;
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
+}
+
+/** "Eibsee, Grainau, Germany" → { name: "Eibsee", locality: "Grainau" }. */
+export function placeLabel(full: string): { name: string; locality?: string } {
+  const parts = full.split(",").map((p) => p.trim()).filter(Boolean);
+  const name = parts[0] ?? full;
+  const locality = parts.slice(1).find((p) => p.toLowerCase() !== name.toLowerCase() && !COUNTRY_WORDS.has(p.toLowerCase()));
+  return locality ? { name, locality } : { name };
+}
+
+const COUNTRY_WORDS = new Set(
+  [
+    "germany", "france", "italy", "spain", "portugal", "netherlands", "belgium", "luxembourg", "austria", "switzerland", "czechia",
+    "czech republic", "slovakia", "hungary", "slovenia", "croatia", "poland", "denmark", "sweden", "norway", "finland", "greece",
+    "ireland", "romania", "bulgaria", "lithuania", "latvia", "estonia", "united kingdom", "uk", "england", "scotland", "wales",
+  ],
+);
+
+/** The `[from, to]` slice of `route.coords` driven on a 1-based day, when the trip records it. */
+export function dayCoordRange(trip: Pick<Trip, "route">, day: number): [number, number] | undefined {
+  const ends = trip.route.dayEnds;
+  if (!ends || ends[day - 1] === undefined) return undefined;
+  const from = day === 1 ? 0 : (ends[day - 2] ?? 0);
+  return [from, ends[day - 1]!];
 }
 
 export function tripBounds(trip: Pick<Trip, "route" | "stops">): [LonLat, LonLat] {

@@ -5,12 +5,10 @@
  * in-browser MP4 export. Loaded lazily by `TripVideoButton` so the chat page
  * doesn't pay for Remotion / d3 / world-atlas until the dialog is opened.
  */
-import { Player } from "@remotion/player";
-import { Download, LoaderCircle, Monitor, Share2, Smartphone, X } from "lucide-react";
+import { Check, Download, Share2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Trip } from "../../../../agent/lib/trip";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import {
   getTripVideoDimensions,
   getTripVideoDuration,
@@ -18,6 +16,7 @@ import {
   TripVideo,
   type VideoFormat,
 } from "../../video/TripVideo";
+import { TripVideoStage, VideoFormatToggle } from "./TripVideoPreview";
 
 type ExportState =
   | { status: "idle" }
@@ -112,7 +111,6 @@ export default function TripVideoStudio({ trip, onClose }: { trip: Trip; onClose
   const abortRef = useRef<AbortController | null>(null);
   const { width, height } = getTripVideoDimensions(format);
   const duration = useMemo(() => getTripVideoDuration(trip), [trip]);
-  const inputProps = useMemo(() => ({ trip, format }), [trip, format]);
   const canShareFiles = useMemo(() => {
     if (typeof navigator === "undefined" || typeof navigator.canShare !== "function") return false;
     try {
@@ -170,116 +168,72 @@ export default function TripVideoStudio({ trip, onClose }: { trip: Trip; onClose
 
   const rendering = exp.status === "rendering";
   const done = exp.status === "done" && exp.format === format;
+  const seconds = Math.round(duration / TRIP_VIDEO_FPS);
+  const percent = rendering ? Math.round(exp.progress * 100) : 0;
 
   return (
-    <div className="flex min-h-0 flex-col gap-4">
-      <div className="flex items-center justify-between gap-3">
+    <div className="grid min-h-0 gap-4 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-5">
+      <div className="flex items-start justify-between gap-3 lg:col-span-2">
         <div className="min-w-0">
-          <h2 className="truncate text-base font-semibold">Trip video</h2>
-          <p className="truncate text-sm text-muted-foreground">
-            {Math.round(duration / TRIP_VIDEO_FPS)} s · {width}×{height} · ready for Reels, Stories and X
-          </p>
+          <h2 className="font-display font-bold text-2xl leading-tight">Trip video</h2>
+          <p className="truncate text-muted-foreground text-sm">{trip.title}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <div role="radiogroup" aria-label="Video format" className="flex rounded-lg border bg-muted p-0.5">
-            {(
-              [
-                { id: "vertical", label: "Vertical", icon: Smartphone },
-                { id: "landscape", label: "Landscape", icon: Monitor },
-              ] as const
-            ).map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={format === id}
-                disabled={rendering}
-                onClick={() => switchFormat(id)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50",
-                  format === id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <Icon className="size-3.5" />
-                {label}
-              </button>
-            ))}
-          </div>
-          {onClose ? (
-            <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Close">
-              <X />
+        {onClose ? (
+          <Button aria-label="Close" onClick={onClose} size="icon-sm" variant="ghost">
+            <X />
+          </Button>
+        ) : null}
+      </div>
+
+      <TripVideoStage className="h-[min(52dvh,34rem)] w-full lg:h-[min(72dvh,40rem)]" format={format} trip={trip} />
+
+      <div className="flex min-w-0 flex-col gap-4">
+        <VideoFormatToggle detailed disabled={rendering} onChange={switchFormat} value={format} />
+        <p className="text-muted-foreground text-xs tabular-nums">
+          {seconds} seconds, {width} by {height}, no sound. It is drawn and encoded in this browser, nothing is uploaded.
+        </p>
+
+        <div aria-live="polite" className="mt-auto flex flex-col gap-2">
+          {rendering ? (
+            <div>
+              <div className="flex items-baseline justify-between text-sm">
+                <span>Rendering in your browser</span>
+                <span className="font-display font-bold text-lg tabular-nums">{percent}%</span>
+              </div>
+              <div className="mt-1 h-2 overflow-hidden rounded-[3px] bg-muted">
+                <div className="h-full bg-sign transition-[width] duration-200" style={{ width: `${percent}%` }} />
+              </div>
+            </div>
+          ) : null}
+          {done ? (
+            <p className="flex items-start gap-1.5 text-sm">
+              <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-scenic" />
+              <span className="[overflow-wrap:anywhere]">Saved {exp.fileName}</span>
+            </p>
+          ) : null}
+          {exp.status === "error" ? (
+            <p className="rounded-md bg-stop-soft px-3 py-2 text-sm" role="alert">
+              The export stopped: {exp.message}
+            </p>
+          ) : null}
+
+          {rendering ? (
+            <Button onClick={() => abortRef.current?.abort()} variant="outline">
+              Stop rendering
+            </Button>
+          ) : (
+            <Button onClick={startExport} variant={done ? "outline" : "sign"}>
+              <Download />
+              {done ? "Export it again" : exp.status === "error" ? "Try the export again" : "Export the video"}
+            </Button>
+          )}
+          {done ? (
+            <Button onClick={share} variant="sign">
+              {canShareFiles ? <Share2 /> : <Download />}
+              {canShareFiles ? "Share the video" : "Download it again"}
             </Button>
           ) : null}
         </div>
-      </div>
-
-      <div className="flex min-h-0 justify-center">
-        <div
-          className={cn(
-            "overflow-hidden rounded-xl bg-black shadow-lg",
-            format === "vertical" ? "h-[min(64vh,720px)]" : "w-full",
-          )}
-          style={{ aspectRatio: `${width} / ${height}`, maxWidth: "100%" }}
-        >
-          <Player
-            key={format}
-            component={TripVideo}
-            inputProps={inputProps}
-            durationInFrames={duration}
-            compositionWidth={width}
-            compositionHeight={height}
-            fps={TRIP_VIDEO_FPS}
-            style={{ width: "100%", height: "100%" }}
-            controls
-            autoPlay
-            loop
-            // The video is silent. Starting muted stops the Player from waiting on
-            // AudioContext.resume(), which never settles without a fresh user gesture
-            // and froze autoplay on frame 0.
-            initiallyMuted
-            showVolumeControls={false}
-            numberOfSharedAudioTags={0}
-          />
-        </div>
-      </div>
-
-      {exp.status === "error" ? (
-        <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          Export failed: {exp.message}
-        </div>
-      ) : null}
-
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {rendering ? (
-          <div className="mr-auto flex min-w-[180px] flex-1 items-center gap-3">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary transition-[width] duration-200"
-                style={{ width: `${Math.round(exp.progress * 100)}%` }}
-              />
-            </div>
-            <span className="w-10 text-right text-xs tabular-nums text-muted-foreground">
-              {Math.round(exp.progress * 100)}%
-            </span>
-          </div>
-        ) : done ? (
-          <p className="mr-auto truncate text-sm text-muted-foreground">Saved {exp.fileName}</p>
-        ) : null}
-        {rendering ? (
-          <Button variant="outline" onClick={() => abortRef.current?.abort()}>
-            Cancel
-          </Button>
-        ) : null}
-        {done ? (
-          <Button variant="outline" onClick={share}>
-            {canShareFiles ? <Share2 /> : <Download />}
-            {canShareFiles ? "Share" : "Download again"}
-          </Button>
-        ) : null}
-        <Button onClick={startExport} disabled={rendering}>
-          {rendering ? <LoaderCircle className="animate-spin" /> : <Download />}
-          {rendering ? "Rendering…" : done ? "Export again" : "Export MP4"}
-        </Button>
       </div>
     </div>
   );

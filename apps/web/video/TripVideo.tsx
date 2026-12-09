@@ -1,5 +1,7 @@
-import { geoMercator, geoPath, type GeoProjection } from "d3-geo";
+import { geoGraticule, geoMercator, geoPath, type GeoProjection } from "d3-geo";
 import {
+  BedDouble,
+  Camera,
   Cloud,
   CloudDrizzle,
   CloudFog,
@@ -7,7 +9,12 @@ import {
   CloudRain,
   CloudSnow,
   CloudSun,
+  Flag,
+  House,
+  Plane,
   Sun,
+  Utensils,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
@@ -41,7 +48,16 @@ import {
   type MapPlan,
   type VideoFormat,
 } from "./plan";
-import { FONT_STACK, getTheme, KIND_GRADIENT, KIND_META, type VideoTheme } from "./theme";
+import { FONT_DISPLAY, FONT_STACK, getTheme, KIND_META, type VideoTheme } from "./theme";
+
+const KIND_ICON: Record<Stop["kind"], LucideIcon> = {
+  start: House,
+  sight: Camera,
+  food: Utensils,
+  charge: Zap,
+  overnight: BedDouble,
+  end: Flag,
+};
 
 export { getTripVideoDimensions, getTripVideoDuration, TRIP_VIDEO_FPS, type VideoFormat };
 
@@ -356,9 +372,10 @@ function IntroScene({ trip, plan, theme, layout }: SceneProps) {
         <div
           style={{
             fontSize: titleSize,
+            fontFamily: FONT_DISPLAY,
             fontWeight: 800,
             lineHeight: 0.98,
-            letterSpacing: "-0.035em",
+            letterSpacing: "-0.005em",
             display: "flex",
             flexWrap: "wrap",
             columnGap: titleSize * 0.24,
@@ -408,9 +425,9 @@ function IntroScene({ trip, plan, theme, layout }: SceneProps) {
               transform: `translateY(${(1 - appear(17)) * 20}px)`,
             }}
           >
-            <span>✈️</span>
+            <Plane size={v ? 30 : 26} strokeWidth={2.4} />
             <span>{flights.route}</span>
-            <span style={{ color: theme.muted, fontWeight: 600 }}>· fly &amp; drive</span>
+            <span style={{ color: theme.muted, fontWeight: 600 }}>fly and drive</span>
           </div>
         ) : null}
         <div style={{ display: "flex", gap: v ? 56 : 64, marginTop: v ? 24 : 18 }}>
@@ -430,8 +447,9 @@ function IntroScene({ trip, plan, theme, layout }: SceneProps) {
                 <div
                   style={{
                     fontSize: v ? 108 : 96,
+                    fontFamily: FONT_DISPLAY,
                     fontWeight: 800,
-                    letterSpacing: "-0.04em",
+                    letterSpacing: "-0.005em",
                     lineHeight: 1,
                     color: i === 0 ? theme.accent : theme.text,
                   }}
@@ -460,12 +478,13 @@ function IntroScene({ trip, plan, theme, layout }: SceneProps) {
   );
 }
 
-function BrandMark({ theme, layout, opacity }: { theme: VideoTheme; layout: Layout; opacity: number }) {
+function BrandMark({ layout, opacity }: { theme: VideoTheme; layout: Layout; opacity: number }) {
+  const size = layout.vertical ? 46 : 40;
   return (
     <div
       style={{
         position: "absolute",
-        top: layout.vertical ? 150 : 72,
+        top: layout.vertical ? 144 : 66,
         right: layout.pad,
         display: "flex",
         alignItems: "center",
@@ -473,16 +492,14 @@ function BrandMark({ theme, layout, opacity }: { theme: VideoTheme; layout: Layo
         opacity,
       }}
     >
-      <div
-        style={{
-          width: 22,
-          height: 22,
-          borderRadius: 11,
-          backgroundColor: theme.accent,
-          boxShadow: `0 0 18px ${theme.routeGlow}`,
-        }}
-      />
-      <div style={{ fontSize: layout.vertical ? 34 : 30, fontWeight: 800, letterSpacing: "-0.02em" }}>detour</div>
+      {/* The Detour mark: a traffic-yellow plate with the arrow that leaves the road and rejoins it. */}
+      <svg height={size} viewBox="0 0 32 32" width={size}>
+        <rect fill="#ffc800" height="30" rx="6" width="30" x="1" y="1" />
+        <rect fill="none" height="25" rx="3.5" stroke="#1b2026" strokeWidth="1.5" width="25" x="3.5" y="3.5" />
+        <path d="M11 25v-5.5a3 3 0 0 1 3-3h4a3 3 0 0 0 3-3V9.5" fill="none" stroke="#1b2026" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" />
+        <path d="M16.6 11.4 21 6.6l4.4 4.8z" fill="#1b2026" stroke="#1b2026" strokeLinejoin="round" strokeWidth="1" />
+      </svg>
+      <div style={{ fontFamily: FONT_DISPLAY, fontSize: layout.vertical ? 44 : 38, fontWeight: 800, lineHeight: 1 }}>detour</div>
     </div>
   );
 }
@@ -496,7 +513,9 @@ type View = { lon: number; lat: number; logScale: number; cx: number; cy: number
 function useCameraKeys(trip: Trip, plan: MapPlan, layout: Layout) {
   return useMemo(() => {
     const allPts: LonLat[] = [...plan.coords, ...plan.cards.map((c) => [c.stop.lon, c.stop.lat] as LonLat)];
-    const overview = growBBox(bboxOf(allPts), 2.4, 1.6, 1.08);
+    // Minimum spans keep a one-town trip from filling the frame with a single junction; they are
+    // small enough that a weekend loop still fills most of the picture.
+    const overview = growBBox(bboxOf(allPts), 1.2, 0.8, 1.14);
     const wide = growBBox(overview, 0, 0, 1.45);
     const keys: { f: number; view: View }[] = [{ f: 0, view: fitView(wide, layout.focus) }];
     keys.push({ f: 10, view: fitView(wide, layout.focus) });
@@ -513,8 +532,8 @@ function useCameraKeys(trip: Trip, plan: MapPlan, layout: Layout) {
           [c.stop.lon - halfLon, c.stop.lat - halfLat],
           [c.stop.lon + halfLon, c.stop.lat + halfLat],
         ],
-        2.6,
-        1.6,
+        1.1,
+        0.7,
       );
       keys.push({ f: c.holdStart, view: fitView(box, layout.focus) });
     });
@@ -582,6 +601,24 @@ function MapScene({ trip, plan, theme, layout }: SceneProps) {
   const landD = path({ type: "FeatureCollection", features: inactive }) ?? "";
   const activeD = path({ type: "FeatureCollection", features: active }) ?? "";
   const bordersD = path(geo.borders) ?? "";
+  // An atlas grid under everything. Its spacing is set once from the widest view, so the lines
+  // glide with the camera instead of popping in and out as it zooms.
+  const gridD = useMemo(() => {
+    const widest = Math.exp(Math.min(...keys.map((k) => k.view.logScale)));
+    const degreesFor240px = (240 * 180) / (Math.PI * widest);
+    const step = [0.1, 0.25, 0.5, 1, 2, 5, 10].find((s) => s >= degreesFor240px) ?? 10;
+    const [[x0, y0], [x1, y1]] = growBBox(bboxOf(plan.coords), 0, 0, 1);
+    const reach = Math.max(x1 - x0, y1 - y0, step * 4) * 4;
+    const snap = (value: number, up: boolean) => (up ? Math.ceil(value / step) : Math.floor(value / step)) * step;
+    return geoGraticule()
+      .step([step, step])
+      .extent([
+        [snap(x0 - reach, false), snap(Math.max(-80, y0 - reach), false)],
+        [snap(x1 + reach, true), snap(Math.min(80, y1 + reach), true)],
+      ])
+      .precision(2.5);
+  }, [keys, plan.coords]);
+  const gridPath = path(gridD()) ?? "";
 
   const t = headT(plan, frame);
   const head = pointAt(plan, t);
@@ -650,6 +687,7 @@ function MapScene({ trip, plan, theme, layout }: SceneProps) {
             <stop offset="100%" stopColor={theme.routeGlow} stopOpacity="0" />
           </radialGradient>
         </defs>
+        <path d={gridPath} fill="none" stroke={theme.border} strokeOpacity={0.55} strokeWidth={1.5} />
         <path d={landD} fill={theme.land} stroke="none" />
         <path d={activeD} fill={theme.landActive} stroke="none" />
         <path d={bordersD} fill="none" stroke={theme.border} strokeWidth={1.4} strokeLinejoin="round" />
@@ -878,8 +916,9 @@ function DayHeader({ trip, plan, theme, layout }: SceneProps) {
           <div
             style={{
               fontSize: v ? 60 : 52,
+              fontFamily: FONT_DISPLAY,
               fontWeight: 800,
-              letterSpacing: "-0.03em",
+              letterSpacing: "-0.005em",
               lineHeight: 1.05,
             }}
           >
@@ -953,6 +992,7 @@ function StopCard({
   const sub = (delay: number) => spring({ frame: frame - delay, fps, config: { damping: 18, stiffness: 160 } });
   const photoH = v ? 330 : 380;
   const meta = KIND_META[stop.kind];
+  const KindIcon = KIND_ICON[stop.kind];
   const kenBurns = 1.04 + 0.1 * (frame / duration);
 
   const translate = v
@@ -980,7 +1020,7 @@ function StopCard({
       }}
     >
       <div style={{ position: "relative", height: photoH, overflow: "hidden", flexShrink: 0 }}>
-        <StopPhoto stop={stop} scale={kenBurns} height={photoH} width={layout.panel.w} />
+        <StopPhoto stop={stop} scale={kenBurns} height={photoH} theme={theme} width={layout.panel.w} />
         <div
           style={{
             position: "absolute",
@@ -1028,6 +1068,9 @@ function StopCard({
             </div>
             <div
               style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
                 fontSize: 24,
                 fontWeight: 700,
                 letterSpacing: "0.14em",
@@ -1035,7 +1078,8 @@ function StopCard({
                 color: theme.accent,
               }}
             >
-              {meta.emoji} {meta.label}
+              <KindIcon size={24} strokeWidth={2.4} />
+              {meta.label}
             </div>
           </div>
         </Reveal>
@@ -1043,8 +1087,9 @@ function StopCard({
           <div
             style={{
               fontSize: v ? 64 : 56,
+              fontFamily: FONT_DISPLAY,
               fontWeight: 800,
-              letterSpacing: "-0.03em",
+              letterSpacing: "-0.005em",
               lineHeight: 1.02,
             }}
           >
@@ -1096,7 +1141,19 @@ export function imageCandidates(url: string | undefined): string[] {
   }
 }
 
-function StopPhoto({ stop, scale, height, width }: { stop: Stop; scale: number; height: number; width: number }) {
+function StopPhoto({
+  stop,
+  scale,
+  height,
+  width,
+  theme,
+}: {
+  stop: Stop;
+  scale: number;
+  height: number;
+  width: number;
+  theme: VideoTheme;
+}) {
   const candidates = useMemo(() => imageCandidates(stop.imageUrl), [stop.imageUrl]);
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState(false);
@@ -1110,7 +1167,7 @@ function StopPhoto({ stop, scale, height, width }: { stop: Stop; scale: number; 
     return () => clearTimeout(id);
   }, [src, loaded, gaveUp]);
 
-  const [g0, g1] = KIND_GRADIENT[stop.kind];
+  const Fallback = KIND_ICON[stop.kind];
   const common: CSSProperties = {
     position: "absolute",
     inset: 0,
@@ -1121,15 +1178,18 @@ function StopPhoto({ stop, scale, height, width }: { stop: Stop; scale: number; 
   if (!src || gaveUp) {
     return (
       <div
+        // No photo: the trip's own colours and the kind of stop, drawn large. Never a stock gradient.
         style={{
           ...common,
-          backgroundImage: `linear-gradient(135deg, ${g0} 0%, ${g1} 100%)`,
+          backgroundColor: theme.scrim,
+          backgroundImage: `linear-gradient(to right, ${theme.cardBorder} 2px, transparent 2px), linear-gradient(to bottom, ${theme.cardBorder} 2px, transparent 2px)`,
+          backgroundSize: "96px 96px",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        <div style={{ fontSize: Math.round(height * 0.42), lineHeight: 1 }}>{KIND_META[stop.kind].emoji}</div>
+        <Fallback color={theme.accent} size={Math.round(height * 0.4)} strokeWidth={1.4} />
       </div>
     );
   }
@@ -1211,7 +1271,7 @@ function OutroScene({ trip, plan, theme, layout }: SceneProps) {
           </div>
         </Reveal>
         <Reveal s={appear(7)}>
-          <div style={{ fontSize: v ? 64 : 60, fontWeight: 800, letterSpacing: "-0.035em", lineHeight: 1.0 }}>
+          <div style={{ fontSize: v ? 64 : 60, fontFamily: FONT_DISPLAY, fontWeight: 800, letterSpacing: "-0.005em", lineHeight: 1.0 }}>
             {trip.title}
           </div>
         </Reveal>
@@ -1251,8 +1311,9 @@ function OutroScene({ trip, plan, theme, layout }: SceneProps) {
                 <div
                   style={{
                     fontSize: v ? 56 : 50,
+                    fontFamily: FONT_DISPLAY,
                     fontWeight: 800,
-                    letterSpacing: "-0.03em",
+                    letterSpacing: "-0.005em",
                     color: i === 2 ? theme.accent : theme.text,
                   }}
                 >
@@ -1272,18 +1333,19 @@ function OutroScene({ trip, plan, theme, layout }: SceneProps) {
               backgroundColor: theme.chipBg,
               color: theme.chipText,
               fontSize: v ? 34 : 28,
+              fontFamily: FONT_DISPLAY,
               fontWeight: 800,
-              letterSpacing: "-0.01em",
+              letterSpacing: "-0.005em",
               display: "inline-block",
             }}
           >
-            Your next detour is one message away →
+            Your next detour is one message away
           </div>
         </Reveal>
         <Reveal s={appear(30)}>
           <div style={{ fontSize: v ? 28 : 22, color: theme.muted, fontWeight: 600 }}>
-            {flights ? `✈️ ${flights.route} · ` : ""}Planned with{" "}
-            <span style={{ color: theme.text, fontWeight: 800 }}>Detour</span> · built on eve
+            {flights ? `Fly ${flights.route}. ` : ""}Planned with{" "}
+            <span style={{ color: theme.text, fontWeight: 800 }}>Detour</span>, built on eve
           </div>
         </Reveal>
       </div>

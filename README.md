@@ -6,12 +6,14 @@ Built for the [eve Builder Challenge](https://eve.dev/challenge).
 
 > "4 days from Berlin to Munich for 2, castles & old towns, mid-December, ~€600 each"
 
-Detour turns that into:
+Detour is a co-driver, not a form. It answers that sentence with a verdict, a route and one stop it would add if it were in the car. Next to the conversation you get:
 
-- 🗺️ **A real, drivable route.** Real roads (OSRM), split into days with drive times. Stops come with photos and blurbs from Wikipedia, plus a forecast for each day (or typical weather when the date is far off).
+- 🗺️ **A real, drivable route on a real map.** Real roads (OSRM), split into days. The map sits beside the chat, always shows the current plan, and lets you bring one day forward at a time. The route is drawn the moment the plan exists, before any tiles load, so there is never an empty map.
+- 🛣️ **The way back, on a different road.** On a round trip by car Detour plans the drive home on other roads than the way out, with its own stops, and tells you what that costs against the quickest road. One tap switches to the quickest way home. One-way trips get an offer to add the drive home either way.
 - ✈️ **Fly-drive when it makes sense.** It flies you in to where the road trip starts and home from where it ends. It picks the nearest airports with scheduled service, gives flight times and typical fares, and adds prefilled Google Flights / Skyscanner links.
-- 💶 **An honest budget.** Fuel or EV charging at each country's prices, per-km motorway tolls *and* vignettes (Austria, Czechia, Switzerland, Slovakia, Hungary, Slovenia…), hotels at local price levels, food, tickets and flights, plus a per-person split.
-- 🛏️ **Booking with a human in the loop.** `search_hotels` finds real hotels near each overnight stop. `book_hotel` always stops for an **Approve / Deny** card in the chat before it runs. Each booking gets a stable idempotency key, so a retry can't double-book.
+- 💶 **An honest budget.** Fuel or EV charging at each country's prices, per-km motorway tolls *and* vignettes (Austria, Czechia, Switzerland, Slovakia, Hungary, Slovenia…), hotels at local price levels, food, tickets and flights, set against each traveller's own budget.
+- 🛏️ **Booking with a human in the loop.** `search_hotels` finds real hotels near each overnight stop. `book_hotel` always stops for an approval ticket in the chat before it runs. Each booking gets a stable idempotency key, so a retry can't double-book.
+- 💳 **A wallet, when you connect one.** The [Agentcard](https://eve.dev/integrations/agentcard) connection lets Detour buy from online merchants with the traveller's own card. Every call that can move money waits for an approval. See [Paying with Agentcard](#paying-with-agentcard).
 - 🔗 **Prefilled links for everything else:** Booking.com searches (dates and guests filled in), GetYourGuide tickets, official vignette shops, and the day's drive in Google Maps.
 - 👯 **Group mode.** Each person's budget, must-sees and deal-breakers go into one compromise plan, and `split_costs` works out who owes whom.
 - 🎬 **A trip video, made in your browser.** A Remotion composition animates the route across a stylised map of Europe, pops a card for each stop, and ends with the totals. Export it as an MP4 in **9:16 (Reels/TikTok)** or **16:9 (X)**, rendered client-side with WebCodecs, then share or download it.
@@ -21,11 +23,14 @@ Detour turns that into:
 
 | eve feature | Where |
 | --- | --- |
+| Instructions as a persona | `agent/instructions.md`: who Detour is, how it sounds, and how it works |
 | Typed tools (`defineTool` + Zod) | `agent/tools/*.ts`: `build_trip`, `find_sights`, `search_flights`, `search_hotels`, `book_hotel`, `split_costs` |
-| Human-in-the-loop approval | `book_hotel` uses `approval: { request: always(), prompt }`, and the web chat renders it as an Approve/Deny card |
+| Human-in-the-loop approval | `book_hotel` uses `approval: { request: always(), prompt }`, and the web chat renders it as a ticket with the amount on the stub |
+| MCP connection with per-tool approval | `agent/connections/agentcard.ts`: an allow-list of wallet tools, with every spending call gated |
+| Dynamic instructions | `agent/instructions/today.ts` tells the agent today's date, so "18–20 December" needs no question about the year |
 | `toModelOutput` | Tools return rich JSON (the full trip, geometry, offers) for the UI, while the model sees a compact text summary to keep its context small |
-| Activity labels | `label.start(input)` gives live status lines like "Planning 'Alps & Old Towns'" and "Finding hotels in Lagos" |
-| Web channel + `useEveAgent` | `apps/web`: Next.js 16 hosting the agent (`withEve`), with tool parts rendered as map, hotel, flight, booking and split cards |
+| Activity labels | `label.start(input)` gives live status lines like "Routing 'Alps & Old Towns'" and "Checking beds in Lagos" |
+| Web channel + `useEveAgent` | `apps/web`: Next.js 16 hosting the agent (`withEve`), with tool parts rendered as the trip, hotel, flight, booking and split cards |
 | Durable sessions | Every conversation lives at `/s/<sessionId>`, and a pending approval survives reloads |
 
 ## Architecture
@@ -33,8 +38,11 @@ Detour turns that into:
 ```
 agent/
   instructions.md        # Detour's persona and planning procedure
+  instructions/today.ts  # today's date, added to every model call
   agent.ts               # model: openai/gpt-6-luna-fast via AI Gateway
   tools/                 # the six tools above
+  connections/
+    agentcard.ts         # the wallet (optional, see below)
   lib/
     trip.ts              # shared Trip model (agent + web + video)
     geo.ts               # Photon/Nominatim geocoding, OSRM routing, Wikipedia, Open-Meteo
@@ -43,8 +51,9 @@ agent/
     hotels.ts            # provider switch: LiteAPI (sandbox/live) or demo
     links.ts             # Booking.com / GetYourGuide / Maps / vignette deep links
 apps/web/
-  app/_components/       # eve web chat (extended)
-  components/detour/     # TripCard + MapLibre map, hotel/flight/booking/split cards
+  app/_components/       # chat shell (front door, chat rail, trip beside it), messages, approvals
+  app/preview/           # every chat surface rendered from saved tool outputs, no model needed
+  components/detour/     # trip view + MapLibre map + route sketch, hotel/flight/booking/split cards
   components/trip-video/ # Player dialog + in-browser MP4 export
   video/                 # Remotion composition (TripVideo)
   app/t/                 # shared-trip page
@@ -53,8 +62,16 @@ apps/web/
 `build_trip` is deliberately **one deterministic tool**. The model designs the itinerary (it's good at that) and passes it in. The tool does the fiddly, error-prone work in code:
 
 - geocoding with a location bias
-- snapping the model's coordinates to Wikipedia's geotags when a stop is more than 15 km off
-- routing, splitting the route into days, weather, the cost model, and the links
+- snapping the model's coordinates to Wikipedia's geotags when a stop is more than 15 km off, and re-pinning any stop that lands more than 3 km from a road
+- routing, then cutting the route geometry into days so the map can show one day at a time
+- on round trips, finding the turnaround, measuring how much of the drive home repeats the way out, and pricing the quickest road home for comparison
+- weather, the cost model, and the links
+
+### The look
+
+The web app is drawn from European road signage and paper road atlases rather than a chat template. Colours carry meaning: traffic yellow is the route and the one key action on a surface, green is the different road home and anything confirmed, blue is flights and links, red is errors and over-budget. Type is Sofia Sans, a DIN-style signage face, with the condensed cut for titles and numbers. The tokens live in `apps/web/app/globals.css`.
+
+To look at every surface without a model key, run the web app and open `/preview` (add `?trip=loop|same|oneway|flydrive` or `?state=landing|first|planning|error`).
 
 ## Run it
 
@@ -74,7 +91,46 @@ Optional:
 | `LITEAPI_KEY` | Hotels come from [LiteAPI / Nuitee Connect](https://connect.nuitee.com) instead of the demo provider. A `sand_…` key makes real **sandbox** bookings (rates → prebook → book). A production key makes real bookings. |
 | `NEXT_PUBLIC_REMOTION_LICENSE_KEY` | Remotion license key for the in-browser exporter, if your use requires one. |
 
-Without `LITEAPI_KEY`, hotel search returns **real hotels from OpenStreetMap with estimated prices**, and bookings are **simulated and labelled "Demo booking"** everywhere: in the approval prompt, the card, and the agent's reply. The Booking.com link next to it is how you'd actually buy.
+Without `LITEAPI_KEY`, hotel search returns **real hotels from OpenStreetMap with estimated prices**, and bookings are **simulated and labelled "Demo booking"** everywhere: in the approval ticket, the card, and the agent's reply. The Booking.com link next to it is how you'd actually buy.
+
+## Paying with Agentcard
+
+`agent/connections/agentcard.ts` connects Detour to [Agentcard](https://agentcard.com)'s MCP server through Vercel Connect. The connector (`agentcard/agentcard`) exists and is attached to the `detour` Vercel project. What it still needs is **you**: the connection is per person, so someone has to be signed in, and that person has to sign in to Agentcard and store a card.
+
+What it does once you have: the traveller stores their own card in Agentcard's vault (any country, no identity check), and Detour can then buy from supported online merchants with the conversational `buy` tool. Detour never sees a card number: the tool that reveals one is deliberately left out of the allow-list.
+
+What to know before relying on it:
+
+- Agentcard works in **US dollars** and its merchant coverage is mostly US today. Flights are covered; hotels through `buy` are unconfirmed, so hotels still go through `book_hotel`.
+- There is no sandbox on this path. Cards and orders are real.
+- Approvals in Detour are stricter than the registry default: every follow-up `buy` call (the only kind that can check out), `create_card`, `add_funds`, `close_card`, `remove_added_card` and merchant linking wait for a person. Agentcard additionally asks the traveller to approve each exact total on their own device.
+
+Try it on your machine:
+
+1. In a checkout that isn't linked yet: `eve link --project detour --team <your team>` (links the directory and pulls a Vercel token into `.env.local`; rerun `vercel env pull` when the token expires after a few hours).
+2. `echo "DETOUR_DEV_AS_ME=1" > apps/web/.env.development.local`. This makes the local chat act as you, the Vercel user who linked the directory (see `apps/web/proxy.ts`). It only works in `next dev` on localhost; leave it off when anyone else can reach your dev server.
+3. `npm run dev:web`, then ask Detour "Is my Agentcard wallet connected?". A sign-in ticket appears; sign in to Agentcard, and when you first ask it to buy something it hands you a secure link to add your card.
+
+Before a deployment takes payments, replace `none()` in `agent/channels/eve.ts` with real user sign-in (see "Deploy" below). Without a signed-in user every Agentcard call fails and Detour falls back to the booking links.
+
+## Deploy
+
+```bash
+eve deploy --project detour --team <your team>
+```
+
+`vercel.json` tells Vercel to build the Next.js app in `apps/web` (`npm run build:web`, output in `apps/web/.next`); the agent is built and deployed with it.
+
+The agent asks for no sign-in of its own (`none()` in `agent/channels/eve.ts`). What keeps it private is **Vercel Deployment Protection set to "All Deployments"** on the project (Settings, Deployment Protection, Vercel Authentication): every URL, the agent's routes included, answers only to people signed in to Vercel with access to the project. Check it after any change:
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://<your-domain>/   # 302 to vercel.com/sso-api when protected
+vercel curl https://<your-domain>/preview                          # 200: the app, seen through the protection
+```
+
+`vercel curl` creates a protection bypass secret on the project the first time it runs. Revoke it under Deployment Protection, Protection Bypass for Automation, when you are done.
+
+If you turn the protection off, anyone with the link can run the agent on your AI Gateway credits. Before a public launch, put real sign-in in `agent/channels/eve.ts` instead of `none()`.
 
 ## Data sources
 

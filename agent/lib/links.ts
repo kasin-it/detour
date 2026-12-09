@@ -1,5 +1,6 @@
 /** Deep links that open real booking/checkout pages, prefilled. */
 import type { BookingLink } from "./trip";
+import { placeLabel } from "./trip";
 
 export function addDays(iso: string, n: number): string {
   const d = new Date(`${iso}T12:00:00Z`);
@@ -17,7 +18,7 @@ export function bookingComLink(place: string, checkin: string | undefined, adult
     p.set("latitude", lat.toFixed(5));
     p.set("longitude", lon.toFixed(5));
   }
-  return { label: `Stays in ${place} on Booking.com`, url: `https://www.booking.com/searchresults.html?${p}`, kind: "lodging" };
+  return { label: `Rooms in ${placeLabel(place).name}`, url: `https://www.booking.com/searchresults.html?${p}`, kind: "lodging" };
 }
 
 export function googleMapsDirections(points: { lat: number; lon: number }[]): BookingLink | null {
@@ -31,18 +32,18 @@ export function googleMapsDirections(points: { lat: number; lon: number }[]): Bo
   });
   const mid = points.slice(1, -1).slice(0, 9);
   if (mid.length) p.set("waypoints", mid.map(fmt).join("|"));
-  return { label: "Open the drive in Google Maps", url: `https://www.google.com/maps/dir/?${p}`, kind: "transport" };
+  return { label: "Directions", url: `https://www.google.com/maps/dir/?${p}`, kind: "transport" };
 }
 
 export function activityLink(name: string, date?: string): BookingLink {
   const p = new URLSearchParams({ q: name });
   if (date) p.set("date_from", date);
-  return { label: `Tickets & tours: ${name}`, url: `https://www.getyourguide.com/s/?${p}`, kind: "activity" };
+  return { label: `Tickets for ${placeLabel(name).name}`, url: `https://www.getyourguide.com/s/?${p}`, kind: "activity" };
 }
 
 export function chargerLink(lat: number, lon: number): BookingLink {
   return {
-    label: "EV chargers nearby",
+    label: "Chargers nearby",
     url: `https://www.google.com/maps/search/ev+charging+station/@${lat.toFixed(4)},${lon.toFixed(4)},13z`,
     kind: "fuel",
   };
@@ -62,5 +63,5 @@ const VIGNETTE_SHOPS: Record<string, string> = {
 export function vignetteLinks(countries: string[]): BookingLink[] {
   return countries
     .filter((c) => VIGNETTE_SHOPS[c])
-    .map((c) => ({ label: `Buy the ${c} motorway vignette (official shop)`, url: VIGNETTE_SHOPS[c]!, kind: "transport" as const }));
+    .map((c) => ({ label: `${c} vignette`, url: VIGNETTE_SHOPS[c]!, kind: "transport" as const }));
 }

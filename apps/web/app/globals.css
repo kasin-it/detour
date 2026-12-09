@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@source "../node_modules/streamdown/dist/*.js";
+/* Streamdown ships its markdown classes in its bundle; node_modules is at the repo root. */
+@source "../../../node_modules/streamdown/dist/*.js";
 
 @theme inline {
   --color-background: var(--background);
@@ -21,6 +22,18 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  /* Signage colours: each one means something, so use them for that and nothing else. */
+  --color-sign: var(--sign);
+  --color-sign-foreground: var(--sign-foreground);
+  --color-sign-soft: var(--sign-soft);
+  --color-scenic: var(--scenic);
+  --color-scenic-soft: var(--scenic-soft);
+  --color-motorway: var(--motorway);
+  --color-motorway-soft: var(--motorway-soft);
+  --color-stop: var(--stop);
+  --color-stop-soft: var(--stop-soft);
+  --color-road: var(--road);
+  --color-scenic-road: var(--scenic-road);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -29,79 +42,142 @@
 
 /* Not inline: font utilities must read the variables so each host's font loader can override them. */
 @theme {
-  --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Sofia Sans", "Sofia Sans Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sofia Sans Condensed", "Sofia Sans Condensed Fallback", "Sofia Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
+  /* Sofia Sans runs small; nudge the two body sizes up so 14px copy reads like 15px. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45;
 }
 
+/*
+ * Detour's palette comes from European road signage and paper road atlases.
+ *   paper / sheet   the atlas page and the things laid on it
+ *   asphalt         text and the default button
+ *   sign (yellow)   the route and the one key action on screen: a detour sign
+ *   scenic (green)  the different road home, and anything confirmed or within budget
+ *   motorway (blue) flights and outbound links
+ *   stop (red)      errors and over-budget
+ */
 :root {
   color-scheme: light;
-  /* Soft neutral page with white elevated surfaces so cards/composer pop. */
-  --background: oklch(0.971 0 0);
-  --foreground: oklch(0.16 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.16 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.16 0 0);
-  --primary: oklch(0.19 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.94 0 0);
-  --secondary-foreground: oklch(0.19 0 0);
-  --muted: oklch(0.94 0 0);
-  --muted-foreground: oklch(0.6 0 0);
-  --accent: oklch(0.94 0 0);
-  --accent-foreground: oklch(0.19 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.916 0 0);
-  --input: oklch(0.916 0 0);
-  --ring: oklch(0.708 0 0);
-  --radius: 0.625rem;
+  --background: #f1f3ef;
+  --foreground: #1b2026;
+  --card: #ffffff;
+  --card-foreground: #1b2026;
+  --popover: #ffffff;
+  --popover-foreground: #1b2026;
+  --primary: #1b2026;
+  --primary-foreground: #ffffff;
+  --secondary: #e5e8e1;
+  --secondary-foreground: #1b2026;
+  --muted: #e5e8e1;
+  --muted-foreground: #58626a;
+  --accent: #e5e8e1;
+  --accent-foreground: #1b2026;
+  --destructive: #c93420;
+  --border: #d3d8cf;
+  --input: #c4cac0;
+  --ring: #1b2026;
+  --sign: #ffc800;
+  --sign-foreground: #1b2026;
+  --sign-soft: #fff1b8;
+  --scenic: #15794a;
+  --scenic-soft: #d9eee1;
+  --motorway: #1f52bd;
+  --motorway-soft: #dde6f9;
+  --stop: #c93420;
+  --stop-soft: #fae1dc;
+  /* The drawn road on maps and sketches: dark casing under a sign-yellow core. */
+  --road: #1b2026;
+  /* The road home when it differs from the way out: a brighter scenic green that holds up as a line. */
+  --scenic-road: #2fb574;
+  --radius: 0.5rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
+    --background: #14181c;
+    --foreground: #eceee8;
+    --card: #1c2227;
+    --card-foreground: #eceee8;
+    --popover: #1c2227;
+    --popover-foreground: #eceee8;
+    --primary: #eceee8;
+    --primary-foreground: #14181c;
+    --secondary: #272e34;
+    --secondary-foreground: #eceee8;
+    --muted: #272e34;
+    --muted-foreground: #9aa4ab;
+    --accent: #272e34;
+    --accent-foreground: #eceee8;
+    --destructive: #ff7a63;
+    --border: #313940;
+    --input: #3d464e;
+    --ring: #eceee8;
+    --sign: #ffc800;
+    --sign-foreground: #1b2026;
+    --sign-soft: #3b3410;
+    --scenic: #45c98b;
+    --scenic-soft: #143525;
+    --motorway: #86adff;
+    --motorway-soft: #182a50;
+    --stop: #ff7a63;
+    --stop-soft: #43180f;
+    --road: #0b0d10;
   }
 }
 
-* {
-  border-color: var(--border);
+/*
+ * Element defaults live in the base layer. Outside a layer they would outrank every utility:
+ * a bare `* { border-color }` silently cancels `border-foreground`, and `button { font: inherit }`
+ * cancels `text-sm font-medium` on every button.
+ */
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    height: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100%;
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-variant-numeric: lining-nums;
+  }
+
+  :focus-visible {
+    outline-color: var(--ring);
+  }
+
+  ::selection {
+    background: var(--sign);
+    color: var(--sign-foreground);
+  }
 }
 
-html {
-  height: 100%;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* Headlines and big numerals are set condensed, like distances on a road sign. */
+@utility font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.005em;
 }
 
-body {
-  min-height: 100%;
-  margin: 0;
-  background: var(--background);
-  font-family: var(--font-sans);
-}
-
-button,
-input,
-textarea {
-  font: inherit;
+/* The perforation between a ticket and its stub. */
+@utility ticket-perforation {
+  height: 1px;
+  background-image: linear-gradient(to right, var(--border) 55%, transparent 0);
+  background-size: 9px 1px;
+  background-repeat: repeat-x;
 }
 
 /*
@@ -190,4 +266,236 @@ textarea {
 @utility shimmer-none {
   --shimmer-image: none;
   --shimmer-text-fill: currentColor;
+}
+
+/*
+ * Map pins. MapLibre places these DOM nodes itself, so they are styled here rather than with
+ * utilities. A visit stop is a ringed dot that grows a number when its day is in focus; a night,
+ * the start and the finish are plates with the town's name beside them.
+ */
+.detour-pin {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--foreground);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.detour-pin:focus-visible {
+  outline: none;
+}
+
+.detour-pin-mark {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  transition:
+    width 0.15s,
+    height 0.15s,
+    background-color 0.15s;
+}
+
+.detour-pin[data-kind="stop"] .detour-pin-mark {
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  /* A light dot with a dark ring in both themes, like the plates beside it. */
+  border: 2.5px solid var(--foreground);
+  background: var(--card);
+  color: var(--foreground);
+  font: 700 0/1 var(--font-display);
+}
+
+@media (prefers-color-scheme: dark) {
+  .detour-pin[data-kind="stop"] .detour-pin-mark {
+    border-color: var(--card);
+    background: var(--foreground);
+    color: var(--card);
+  }
+}
+
+.detour-pin[data-kind="stop"][data-active] .detour-pin-mark {
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+}
+
+.detour-pin[data-kind="stop"][data-dim]:not([data-selected]) {
+  opacity: 0.4;
+}
+
+/* The day in focus is drawn over the dimmed stops of other days that share its spot. */
+.detour-pin[data-active] {
+  z-index: 1 !important;
+}
+
+.detour-pin[data-selected] {
+  z-index: 3 !important;
+}
+
+.detour-pin[data-selected] .detour-pin-mark,
+.detour-pin:focus-visible .detour-pin-mark {
+  background: var(--sign);
+  color: var(--sign-foreground);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sign) 45%, transparent);
+}
+
+/* A night, the start and the finish: a dark plate with a glyph and the town's name, like a sign. */
+.detour-pin:not([data-kind="stop"]) {
+  /* Plates sit above the dots around them, whatever order the map adds them in. */
+  z-index: 2 !important;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  border-radius: 6px;
+  border: 2px solid var(--card);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-sizing: content-box;
+}
+
+.detour-pin:not([data-kind="stop"]) .detour-pin-mark {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.detour-pin:not([data-kind="stop"])[data-selected],
+.detour-pin:not([data-kind="stop"]):focus-visible {
+  background: var(--sign);
+  color: var(--sign-foreground);
+  border-color: var(--sign-foreground);
+}
+
+.detour-pin:not([data-kind="stop"])[data-selected] .detour-pin-mark,
+.detour-pin:not([data-kind="stop"]):focus-visible .detour-pin-mark {
+  background: none;
+  color: inherit;
+  box-shadow: none;
+}
+
+.detour-pin-mark svg {
+  width: 14px;
+  height: 14px;
+}
+
+.detour-pin-label {
+  padding-right: 8px;
+  margin-left: -1px;
+  white-space: nowrap;
+  font: 600 13px/24px var(--font-sans);
+}
+
+.detour-plane {
+  padding: 3px 7px;
+  border-radius: 5px;
+  border: 2px solid var(--card);
+  background: var(--motorway);
+  color: #ffffff;
+  font: 700 13px/1 var(--font-display);
+  letter-spacing: 0.03em;
+}
+
+/* MapLibre chrome, brought into the system. */
+.maplibregl-map {
+  font-family: var(--font-sans);
+}
+
+/* A stop's card sits over every pin; the plates around it would otherwise cover its name. */
+.maplibregl-popup.detour-popup {
+  z-index: 4;
+}
+
+.maplibregl-popup.detour-popup .maplibregl-popup-content {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.16);
+  font: 400 13px/1.35 var(--font-sans);
+}
+
+.maplibregl-popup.detour-popup .maplibregl-popup-tip {
+  display: none;
+}
+
+.detour-popup-photo {
+  display: block;
+  width: 100%;
+  height: 104px;
+  object-fit: cover;
+}
+
+.detour-popup-text {
+  padding: 8px 10px 9px;
+}
+
+.detour-popup-name {
+  display: block;
+  font: 700 17px/1.15 var(--font-display);
+}
+
+.detour-popup-meta {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted-foreground);
+}
+
+.maplibregl-ctrl-attrib.maplibregl-compact {
+  margin: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+
+.maplibregl-ctrl-attrib-button {
+  opacity: 0.7;
+}
+
+@media (prefers-color-scheme: dark) {
+  .maplibregl-ctrl-attrib-button {
+    filter: invert(1);
+  }
+}
+
+.maplibregl-cooperative-gesture-screen {
+  font-family: var(--font-sans);
+}
+
+/* The road on a pending trip ticket draws itself, over and over, until the route arrives. */
+.detour-drawing {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: detour-draw 2.4s ease-in-out infinite;
+}
+
+@keyframes detour-draw {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  70%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detour-drawing {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .detour-pin-mark {
+    transition: none;
+  }
 }

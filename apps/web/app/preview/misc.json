@@ -1,0 +1,138 @@
+{
+ "hotels": {
+  "place": "Garmisch-Partenkirchen",
+  "provider": "demo",
+  "sandbox": true,
+  "checkin": "2026-12-18",
+  "checkout": "2026-12-19",
+  "adults": 2,
+  "offers": [
+   {
+    "offerId": "demo:61589627:2026-12-18:2026-12-19:2",
+    "hotelName": "Hotel Garni Brunnthaler",
+    "stars": 3,
+    "address": "Klammstraße 31 Garmisch-Partenkirchen",
+    "lat": 47.4905877,
+    "lon": 11.0921352,
+    "distanceKm": 0.3,
+    "roomName": "Double room",
+    "boardName": "Room only",
+    "refundable": true,
+    "price": {
+     "amount": 129,
+     "currency": "EUR"
+    },
+    "rating": 9.3
+   },
+   {
+    "offerId": "demo:97356902:2026-12-18:2026-12-19:2",
+    "hotelName": "Hotel Königshof",
+    "address": "Sankt-Martin-Straße 4 Garmisch-Partenkirchen",
+    "lat": 47.4925151,
+    "lon": 11.0989094,
+    "distanceKm": 0.3,
+    "roomName": "Double room",
+    "boardName": "Room only",
+    "refundable": false,
+    "price": {
+     "amount": 136,
+     "currency": "EUR"
+    },
+    "rating": 9.1
+   },
+   {
+    "offerId": "demo:156823136:2026-12-18:2026-12-19:2",
+    "hotelName": "Hotel Roter-Hahn",
+    "address": "Bahnhofstraße 44 Garmisch-Partenkirchen",
+    "lat": 47.4943147,
+    "lon": 11.0962835,
+    "distanceKm": 0.3,
+    "roomName": "Double room",
+    "boardName": "Breakfast included",
+    "refundable": true,
+    "price": {
+     "amount": 140,
+     "currency": "EUR"
+    },
+    "rating": 9.1
+   },
+   {
+    "offerId": "demo:737799084:2026-12-18:2026-12-19:2",
+    "hotelName": "Hotel Weidegg",
+    "address": "Triftstraße 4 Garmisch-Partenkirchen",
+    "lat": 47.4871485,
+    "lon": 11.1050324,
+    "distanceKm": 0.9,
+    "roomName": "Double room",
+    "boardName": "Room only",
+    "refundable": false,
+    "price": {
+     "amount": 132,
+     "currency": "EUR"
+    },
+    "rating": 9.2
+   }
+  ],
+  "bookingComUrl": "https://www.booking.com/searchresults.html?ss=Garmisch-Partenkirchen&group_adults=2&no_rooms=1&checkin=2026-12-18&checkout=2026-12-19&latitude=47.49170&longitude=11.09550"
+ },
+ "split": {
+  "people": [
+   {
+    "name": "Ana",
+    "share": 307.67,
+    "paid": 502,
+    "balance": 194.33,
+    "budget": 500,
+    "overBudget": false
+   },
+   {
+    "name": "Kuba",
+    "share": 286.67,
+    "paid": 0,
+    "balance": -286.67,
+    "budget": 280,
+    "overBudget": true
+   },
+   {
+    "name": "Me",
+    "share": 307.67,
+    "paid": 58,
+    "balance": -249.67,
+    "overBudget": false
+   }
+  ],
+  "transfers": [
+   {
+    "from": "Kuba",
+    "to": "Ana",
+    "amount": 194.33
+   }
+  ],
+  "total": 902,
+  "items": [
+   {
+    "label": "Fuel",
+    "amountEur": 58,
+    "paidBy": "Me"
+   },
+   {
+    "label": "Hotels",
+    "amountEur": 460,
+    "paidBy": "Ana"
+   },
+   {
+    "label": "Food",
+    "amountEur": 342
+   },
+   {
+    "label": "Neuschwanstein tickets",
+    "amountEur": 42,
+    "sharedBy": [
+     "Ana",
+     "Me"
+    ],
+    "paidBy": "Ana"
+   }
+  ]
+ }
+}
