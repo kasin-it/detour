@@ -457,6 +457,13 @@ function wikiSearch(query: string, signal?: AbortSignal): Promise<WikiPlace[]> {
 /**
  * Best Wikipedia page for a named place, optionally checked to be near a point.
  * Tries the full name first ("Sagres Fortress, Sagres"), then the part before the comma.
+ *
+ * Pages are ranked by how well the title fits the stop: one that names it ("Charles Bridge")
+ * beats one that shares a word, which beats the search's first hit for the stop's own name
+ * (how "Suntago Water World" finds "Park of Poland"), which beats the page of the town it is
+ * in. An article about something that happened there is never used:
+ * "Kraków Old Town" once came back with a news article about a shooting in Kraków.
+ * A page with no coordinates is only used when its title is the stop's own name.
  */
 export async function wikiLookup(
   name: string,
@@ -465,31 +472,64 @@ export async function wikiLookup(
   maxKm = 40,
 ): Promise<WikiPlace | null> {
   const short = name.split(",")[0]!.trim();
-  // The first hit for "Charles Bridge, Prague" can be Prague itself. Keep it in hand, but
-  // prefer a page whose title names the stop.
-  let fallback: WikiPlace | null = null;
+  const wanted = titleWords(short);
+  const whole = titleWords(name);
+  let best: { page: WikiPlace; score: number } | null = null;
   for (const query of short && short !== name ? [name, short] : [name]) {
-    for (const p of await wikiSearch(query, signal)) {
-      // With a reference point, only trust pages that are geotagged close to it
-      // (stops "Setúbal waterfront" from matching a storm article).
-      if (near && (p.lat === undefined || p.lon === undefined || haversineKm(near, { lat: p.lat, lon: p.lon }) > maxKm)) continue;
-      if (sharesWord(short, p.title)) return p;
-      fallback ??= p;
+    const pages = await wikiSearch(query, signal);
+    for (const [i, p] of pages.entries()) {
+      // What the search puts first for the stop's own name is its best guess at an alias.
+      const score = titleMatch(p, wanted, whole, query === short && i === 0);
+      if (score <= 0) continue;
+      if (near) {
+        // Only trust pages geotagged close to the point (stops "Setúbal waterfront" from
+        // matching a storm article), unless the title is exactly the stop's name.
+        if (p.lat === undefined || p.lon === undefined) {
+          if (score < 1) continue;
+        } else if (haversineKm(near, { lat: p.lat, lon: p.lon }) > maxKm) continue;
+      }
+      if (score > (best?.score ?? 0)) best = { page: p, score };
     }
+    // A page with the stop's own name needs no second search.
+    if (best && best.score >= 1) break;
   }
-  return fallback;
+  return best?.page ?? null;
 }
 
-function sharesWord(a: string, b: string): boolean {
-  const words = (s: string) =>
-    s
+const TITLE_NOISE = new Set(["the", "and", "of", "in", "at", "on", "de", "la", "le", "del", "der", "von", "van", "san", "st"]);
+const EVENT =
+  /\b(shooting|massacre|pogrom|riot|attack|bombing|murder|killing|ghetto|genocide|siege|uprising|disaster|crash|derailment|explosion|earthquake|flood|storm|hurricane|protest|election)s?\b/i;
+
+function titleWords(text: string): Set<string> {
+  return new Set(
+    text
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
       .split(/[^a-z0-9]+/)
-      .filter((w) => w.length >= 4);
-  const other = new Set(words(b));
-  return words(a).some((w) => other.has(w));
+      .filter((w) => w.length >= 3 && !TITLE_NOISE.has(w)),
+  );
+}
+
+/**
+ * How well a page fits a stop: 0 (do not use) up to 1 (the title is the stop's name).
+ * `wanted` is the stop's own name, `whole` adds the town after the comma.
+ */
+function titleMatch(page: WikiPlace, wanted: Set<string>, whole: Set<string>, topHit: boolean): number {
+  const words = titleWords(page.title);
+  if (words.size === 0 || wanted.size === 0) return 0;
+  // "2026 Kraków shooting", "Storm Ciarán (2023)": a year the stop does not have marks an event.
+  for (const w of words) if (/^(1[5-9]|20)\d\d$/.test(w) && !whole.has(w)) return 0;
+  const shared = [...words].filter((w) => wanted.has(w)).length;
+  const overlap = shared / new Set([...words, ...wanted]).size;
+  // The title names most of the stop.
+  if (shared > 0 && overlap >= 0.5) return overlap;
+  // Weaker matches are how an article about something that happened there gets in.
+  if (EVENT.test(`${page.title} ${page.description ?? ""}`)) return 0;
+  if (shared > 0) return 0.2; // shares a word with the stop
+  if (topHit) return 0.12; // a different title, but the search's first answer for this name
+  if ([...words].every((w) => whole.has(w))) return 0.1; // the town the stop is in
+  return 0.05;
 }
 
 const WMO: Record<number, string> = {

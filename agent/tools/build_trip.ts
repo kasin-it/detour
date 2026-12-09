@@ -130,7 +130,10 @@ export default defineTool({
     const enriched = await mapLimit(placed, 3, async (s) => {
       if (s.kind === "end") return null;
       const w = await wikiLookup(s.pt.name, signal, s.pt, 120).catch(() => null);
-      if (!w || w.lat === undefined || w.lon === undefined) return null;
+      if (!w) return null;
+      // No geotag: wikiLookup only returns such a page when its title is the stop's own name.
+      // Use its photo and blurb; there are no coordinates to check the pin against.
+      if (w.lat === undefined || w.lon === undefined) return w;
       const off = haversineKm(s.pt, { lat: w.lat, lon: w.lon });
       const same = sameName(s.pt.name, w.title);
       if (off > 15 && !same) return null; // a different place nearby: no photo, keep coords
