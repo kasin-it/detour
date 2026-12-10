@@ -4,6 +4,8 @@
 
 Built for the [eve Builder Challenge](https://eve.dev/challenge).
 
+![Detour: the plan for a trip from Gdańsk to Kraków beside its route on the map](docs/detour.jpg)
+
 > "4 days from Berlin to Munich for 2, castles & old towns, mid-December, ~€600 each"
 
 Detour is a co-driver, not a form. It answers that sentence with a verdict, a route and one stop it would add if it were in the car. Next to the conversation you get:
@@ -142,3 +144,9 @@ If you turn the protection off, anyone with the link can run the agent on your A
 - [Natural Earth](https://www.naturalearthdata.com/) / world-atlas country shapes
 
 These are public, free services with fair-use limits. Fuel, toll, hotel and fare figures are rounded 2026 averages, shown as estimates (≈).
+
+## License
+
+[MIT](LICENSE) for the code in this repository.
+
+Remotion, which renders the trip video, has its own licence: free for individuals and for companies of up to three people, paid above that. See [remotion.dev/license](https://remotion.dev/license) before using the video part commercially.
