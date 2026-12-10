@@ -14,6 +14,7 @@
     "start": "eve start",
     "typecheck": "tsc",
     "dev:web": "next dev apps/web",
+    "dev:web:local": "next dev -H 127.0.0.1 apps/web",
     "build:web": "next build apps/web"
   },
   "dependencies": {

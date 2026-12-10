@@ -101,6 +101,7 @@ What it does once you have: the traveller stores their own card in Agentcard's v
 
 What to know before relying on it:
 
+- **It has not been run end to end.** The connection, the approval tickets and the sign-in prompt work; nobody has yet signed in, stored a card or bought anything through it. Treat the wallet, card and purchase calls as untested.
 - Agentcard works in **US dollars** and its merchant coverage is mostly US today. Flights are covered; hotels through `buy` are unconfirmed, so hotels still go through `book_hotel`.
 - There is no sandbox on this path. Cards and orders are real.
 - Approvals in Detour are stricter than the registry default: every follow-up `buy` call (the only kind that can check out), `create_card`, `add_funds`, `close_card`, `remove_added_card` and merchant linking wait for a person. Agentcard additionally asks the traveller to approve each exact total on their own device.
@@ -108,8 +109,8 @@ What to know before relying on it:
 Try it on your machine:
 
 1. In a checkout that isn't linked yet: `eve link --project detour --team <your team>` (links the directory and pulls a Vercel token into `.env.local`; rerun `vercel env pull` when the token expires after a few hours).
-2. `echo "DETOUR_DEV_AS_ME=1" > apps/web/.env.development.local`. This makes the local chat act as you, the Vercel user who linked the directory (see `apps/web/proxy.ts`). It only works in `next dev` on localhost; leave it off when anyone else can reach your dev server.
-3. `npm run dev:web`, then ask Detour "Is my Agentcard wallet connected?". A sign-in ticket appears; sign in to Agentcard, and when you first ask it to buy something it hands you a secure link to add your card.
+2. `echo "DETOUR_DEV_AS_ME=1" > apps/web/.env.development.local`. This makes the local chat act as you, the Vercel user who linked the directory (see `apps/web/proxy.ts`).
+3. `npm run dev:web:local`, then ask Detour "Is my Agentcard wallet connected?". The shortcut only works on this script, which binds the dev server to 127.0.0.1. Plain `npm run dev:web` listens on your whole network, where anyone could act as you, so there the shortcut stays off. A sign-in ticket appears; sign in to Agentcard, and when you first ask it to buy something it hands you a secure link to add your card.
 
 Before a deployment takes payments, replace `none()` in `agent/channels/eve.ts` with real user sign-in (see "Deploy" below). Without a signed-in user every Agentcard call fails and Detour falls back to the booking links.
 

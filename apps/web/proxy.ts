@@ -20,15 +20,24 @@ export function proxy(request: NextRequest) {
  * is an anonymous `local-dev` caller. With this on, the chat on this machine is you: the
  * Vercel user who ran `eve link`. The token comes from `vercel env pull` and lasts a few hours.
  *
- * Never active in a build or a deployment. Turn it off when the dev server is reachable by
- * anyone else: whoever can open the page would be acting as you.
+ * It only works on a dev server bound to loopback (`npm run dev:web:local`). A plain
+ * `next dev` listens on every interface, and there anyone on the same network would be acting
+ * as you, so the shortcut stays off. Never active in a build or a deployment.
  */
 function asTheDeveloper(request: NextRequest): NextResponse | undefined {
   const token = process.env.VERCEL_OIDC_TOKEN;
   if (process.env.NODE_ENV !== "development" || process.env.DETOUR_DEV_AS_ME !== "1" || !token) return undefined;
   if (!request.nextUrl.pathname.startsWith("/eve/") || request.headers.has("authorization")) return undefined;
-  const host = request.nextUrl.hostname;
-  if (host !== "localhost" && host !== "127.0.0.1" && host !== "[::1]") return undefined;
+  // The server must have been started on a loopback address. Next keeps that address in this
+  // variable: plain `next dev` listens on every interface and reports "localhost", and only
+  // `-H 127.0.0.1` gives an address the network cannot reach. (`request.nextUrl.hostname` is
+  // "localhost" either way, and the client can set Host and X-Forwarded-For to anything, so
+  // none of those says who is calling.) If Next stops setting the variable, the shortcut is off.
+  if (!/^https?:\/\/(127\.0\.0\.1|\[::1\])(:\d+)?$/.test(process.env.__NEXT_PRIVATE_ORIGIN ?? "")) return undefined;
+  // The browser must also have asked for a loopback name, which keeps out a page that points
+  // its own domain at 127.0.0.1.
+  const asked = (request.headers.get("host") ?? "").replace(/:\d+$/, "");
+  if (asked !== "localhost" && asked !== "127.0.0.1" && asked !== "[::1]") return undefined;
   const headers = new Headers(request.headers);
   headers.set("authorization", `Bearer ${token}`);
   return NextResponse.next({ request: { headers } });
