@@ -3,8 +3,8 @@ import Link from "next/link";
 import type { Trip } from "../../../../agent/lib/trip";
 import { TripVideoButton } from "@/components/trip-video/TripVideoDialog";
 import { TripVideoInlinePlayer } from "@/components/trip-video/TripVideoPreview";
-import bavaria from "@/video/fixtures/session_01M9BHWV61E9YWRJYN37QT6321.json";
-import portugal from "@/video/fixtures/session_01M9BJ1C1YY8J76JMJNHXQG1PP.json";
+import bavaria from "@/video/fixtures/bavaria.json";
+import portugal from "@/video/fixtures/portugal.json";
 import { sampleTrip } from "@/video/sample-trip";
 
 export const metadata: Metadata = {

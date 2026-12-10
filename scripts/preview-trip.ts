@@ -1,5 +1,6 @@
-// usage: npx jiti scripts/try-way-back.ts <loop|same|oneway> [out.json]
-// Runs build_trip on a round trip with a different road home, an out-and-back, and a one-way drive.
+// Runs build_trip, with no model, on a round trip with a different road home, an out-and-back, or a one-way drive.
+// usage: npx jiti scripts/preview-trip.ts <loop|same|oneway> [out.json]
+// The /preview page reads its trips from apps/web/app/preview/fixtures/trip-<name>.json; pass that path to refresh one.
 import { writeFileSync } from "node:fs";
 import tool from "../agent/tools/build_trip";
 

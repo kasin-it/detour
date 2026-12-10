@@ -1,5 +1,6 @@
-// usage: npx jiti scripts/try-flydrive.ts <out.json>
-// Runs build_trip on a fly-drive, including a stop whose coordinates are deliberately wrong.
+// Runs build_trip, with no model, on a fly-drive, including a stop whose coordinates are deliberately wrong.
+// usage: npx jiti scripts/preview-flydrive.ts <out.json>
+// The /preview page reads this trip from apps/web/app/preview/fixtures/trip-flydrive.json.
 import { writeFileSync } from "node:fs";
 import tool from "../agent/tools/build_trip";
 const input = {
